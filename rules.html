@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MPL — How It Works</title>
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --navy:#10142b; --blue:#1a2148; --mid:#185fa5; --light:#e6f1fb;
+  --green:#245736; --grass:#2d6b3a; --gold:#f0b429; --goldsft:#f6cd6b;
+  --cream:#f7f3e6; --sage:#a9cdb0;
+  --red:#e53935; --white:#fff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:#f0f2f5;color:var(--navy);}
+.page{max-width:480px;margin:0 auto;padding:0 0 32px;}
+
+/* ── HERO ── */
+.hero{
+  background:linear-gradient(155deg,var(--navy) 0%,var(--blue) 55%,var(--mid) 100%);
+  padding:32px 24px 28px;text-align:center;position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'🏏';font-size:180px;position:absolute;right:-30px;top:-20px;
+  opacity:.06;transform:rotate(25deg);line-height:1;
+}
+.hero-tag{font-family:'Barlow Condensed',sans-serif;font-size:.72rem;font-weight:700;
+  letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.hero-title{font-family:'Teko',sans-serif;font-size:3.2rem;font-weight:700;
+  color:var(--white);letter-spacing:.04em;line-height:.95;margin-bottom:6px;}
+.hero-sub{font-size:.88rem;color:rgba(255,255,255,.7);letter-spacing:.3px;margin-bottom:20px;}
+.hero-pills{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;}
+.pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);
+  border-radius:20px;padding:5px 14px;font-size:.75rem;font-weight:600;color:var(--white);
+  font-family:'Barlow Condensed',sans-serif;letter-spacing:.5px;text-transform:uppercase;}
+
+/* ── HOW TO ── */
+.howto{background:var(--white);margin:12px 12px 0;border-radius:16px;overflow:hidden;}
+.howto-title{background:var(--gold);padding:10px 16px;font-family:'Teko',sans-serif;
+  font-size:1.2rem;font-weight:700;color:var(--navy);letter-spacing:.04em;}
+.step{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-bottom:1px solid #f0f0f0;}
+.step:last-child{border-bottom:none;}
+.step-num{width:28px;height:28px;border-radius:50%;background:var(--navy);
+  color:var(--white);display:flex;align-items:center;justify-content:center;
+  font-family:'Teko',sans-serif;font-size:1rem;font-weight:700;flex-shrink:0;margin-top:1px;}
+.step-text strong{display:block;font-size:.88rem;font-weight:700;color:var(--navy);margin-bottom:2px;}
+.step-text span{font-size:.78rem;color:#666;line-height:1.4;}
+
+/* ── SECTION HEADERS ── */
+.sec-hdr{margin:14px 12px 0;padding:10px 16px;border-radius:14px 14px 0 0;
+  font-family:'Teko',sans-serif;font-size:1.15rem;font-weight:700;letter-spacing:.04em;
+  display:flex;align-items:center;gap:8px;}
+.sec-hdr.sc{background:linear-gradient(90deg,var(--navy),var(--mid));color:var(--white);}
+.sec-hdr.pred{background:linear-gradient(90deg,var(--green),var(--grass));color:var(--white);}
+.sec-hdr.pts{background:linear-gradient(90deg,#0d47a1,#1565c0);color:var(--white);}
+.sec-hdr.lb{background:linear-gradient(90deg,#4a148c,#6a1b9a);color:var(--white);}
+.sec-body{background:var(--white);margin:0 12px;border-radius:0 0 14px 14px;
+  padding:14px 16px;margin-bottom:6px;}
+
+/* ── SCORECARD ── */
+.sc-feature{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #f5f5f5;}
+.sc-feature:last-child{border-bottom:none;}
+.sc-icon{width:32px;height:32px;border-radius:8px;background:var(--light);
+  display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+.sc-txt strong{display:block;font-size:.82rem;font-weight:700;color:var(--navy);}
+.sc-txt span{font-size:.74rem;color:#777;}
+
+/* ── PREDICTION PAGE ── */
+.pred-hero{
+  background:linear-gradient(155deg,var(--navy),var(--blue));
+  border-radius:12px;padding:14px;margin-bottom:10px;
+}
+.pred-hero-label{font-size:.65rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:2px;font-weight:700;}
+.pred-hero-name{font-family:'Teko',sans-serif;font-size:1.6rem;font-weight:700;color:var(--white);line-height:1;}
+.pred-hero-pts{font-family:'Teko',sans-serif;font-size:2rem;font-weight:700;color:var(--goldsft);}
+
+.pred-fields{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;}
+.pred-field{background:var(--light);border-radius:8px;padding:8px 10px;text-align:center;}
+.pred-field .lbl{font-size:.6rem;color:#888;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;}
+.pred-field .val{font-size:.82rem;font-weight:700;color:var(--navy);}
+.pred-field .pts{font-size:.65rem;color:var(--mid);font-weight:600;}
+
+.pred-feature{display:flex;align-items:flex-start;gap:10px;padding:7px 0;border-bottom:1px solid #f5f5f5;}
+.pred-feature:last-child{border-bottom:none;}
+.pred-dot{width:8px;height:8px;border-radius:50%;background:var(--grass);margin-top:5px;flex-shrink:0;}
+.pred-ftxt strong{font-size:.82rem;font-weight:700;color:var(--navy);display:block;margin-bottom:1px;}
+.pred-ftxt span{font-size:.74rem;color:#666;line-height:1.35;}
+
+.scoring-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;}
+.score-box{border-radius:8px;padding:8px 6px;text-align:center;}
+.score-box.bat{background:#e6f1fb;}
+.score-box.bowl{background:#fdeee3;}
+.score-box.field{background:#eaf3de;}
+.score-box .lbl{font-size:.6rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#666;margin-bottom:3px;}
+.score-box .items{font-size:.7rem;color:#333;line-height:1.5;}
+
+/* ── POINTS ── */
+.pts-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #f5f5f5;}
+.pts-row:last-child{border-bottom:none;}
+.pts-rank{font-family:'Teko',sans-serif;font-size:1.1rem;font-weight:700;color:#bbb;min-width:22px;}
+.pts-nm{flex:1;font-size:.84rem;font-weight:700;color:var(--mid);}
+.pts-bar-wrap{flex:1;height:6px;background:#eee;border-radius:3px;overflow:hidden;}
+.pts-bar{height:100%;background:linear-gradient(90deg,var(--mid),var(--navy));border-radius:3px;}
+.pts-val{font-family:'Teko',sans-serif;font-size:1.1rem;font-weight:700;color:var(--navy);min-width:36px;text-align:right;}
+
+/* ── LEADERBOARD ── */
+.lb-card{background:#f9f9ff;border-radius:10px;padding:10px 14px;margin-bottom:6px;}
+.lb-card:last-child{margin-bottom:0;}
+.lb-top{display:flex;align-items:center;gap:8px;margin-bottom:5px;}
+.lb-rk{font-family:'Teko',sans-serif;font-size:1.1rem;font-weight:700;color:#bbb;min-width:20px;}
+.lb-nm{flex:1;font-size:.88rem;font-weight:700;color:var(--navy);}
+.lb-sub{font-size:.72rem;color:#888;}
+.lb-matches{display:flex;gap:5px;margin-top:5px;}
+.lb-match{font-size:.65rem;background:var(--light);color:var(--mid);border-radius:5px;padding:2px 6px;font-weight:600;}
+.lb-match.empty{background:#f5f5f5;color:#bbb;}
+
+/* ── SCORING RULES ── */
+.rules{background:linear-gradient(135deg,var(--navy),var(--blue));
+  margin:14px 12px 0;border-radius:16px;padding:16px;}
+.rules-title{font-family:'Teko',sans-serif;font-size:1.3rem;font-weight:700;
+  color:var(--gold);letter-spacing:.04em;margin-bottom:12px;}
+.rules-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.rule-grp{background:rgba(255,255,255,.08);border-radius:10px;padding:10px 12px;}
+.rule-grp-title{font-size:.65rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--gold);margin-bottom:6px;}
+.rule-item{display:flex;justify-content:space-between;font-size:.74rem;padding:3px 0;
+  border-bottom:1px solid rgba(255,255,255,.06);}
+.rule-item:last-child{border-bottom:none;}
+.rule-item span:first-child{color:rgba(255,255,255,.75);}
+.rule-item span:last-child{color:var(--white);font-weight:600;}
+
+/* ── FOOTER ── */
+.footer{text-align:center;padding:20px 16px 8px;}
+.footer-logo{font-family:'Teko',sans-serif;font-size:2.2rem;font-weight:700;color:var(--navy);letter-spacing:.04em;}
+.footer-sub{font-size:.75rem;color:#888;margin-top:2px;}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-tag">🏏 My Prediction League</div>
+    <div class="hero-title">MPL</div>
+    <div class="hero-sub">Predict · Compete · Win · Every Match</div>
+    <div class="hero-pills">
+      <span class="pill">Scorecard</span>
+      <span class="pill">Predictions</span>
+      <span class="pill">Points</span>
+      <span class="pill">Leaderboard</span>
+    </div>
+  </div>
+
+  <!-- HOW TO PLAY -->
+  <div class="howto">
+    <div class="howto-title">🎯 How to Play</div>
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-text"><strong>Fill the Google Form before match</strong><span>Pick winner, innings scores, 5 players, captain & vice-captain, and an extraordinary prediction</span></div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-text"><strong>Watch the match live</strong><span>Track real-time scorecard, live batters & bowlers directly on this page</span></div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-text"><strong>Points auto-update every 15 min</strong><span>No manual entry — everything syncs from our Google Sheet automatically</span></div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-text"><strong>Top 50% are winners!</strong><span>Each match, the top half of participants share the glory 🏆</span></div>
+    </div>
+  </div>
+
+  <!-- SCORECARD PAGE -->
+  <div class="sec-hdr sc">📋 <span>Scorecard Page</span></div>
+  <div class="sec-body">
+    <div class="sc-feature">
+      <div class="sc-icon">🏟️</div>
+      <div class="sc-txt"><strong>Live Match Info</strong><span>Fixture, venue, toss, and result at a glance</span></div>
+    </div>
+    <div class="sc-feature">
+      <div class="sc-icon">🏏</div>
+      <div class="sc-txt"><strong>Batting Scorecard</strong><span>Run, balls, 4s, 6s, SR — with dismissal details for each batter</span></div>
+    </div>
+    <div class="sc-feature">
+      <div class="sc-icon">⚾</div>
+      <div class="sc-txt"><strong>Bowling Scorecard</strong><span>Overs, maidens, runs, wickets, economy for every bowler</span></div>
+    </div>
+    <div class="sc-feature">
+      <div class="sc-icon">🟢</div>
+      <div class="sc-txt"><strong>Live Stats Panel</strong><span>Current batters, partnership, and active bowler — updated live</span></div>
+    </div>
+    <div class="sc-feature">
+      <div class="sc-icon">ℹ️</div>
+      <div class="sc-txt"><strong>Match Info</strong><span>Toss, Player of the Match, umpires and more below live panel</span></div>
+    </div>
+  </div>
+
+  <!-- PREDICTION PAGE -->
+  <div class="sec-hdr pred">🌿 <span>Predictions Page — Tap to Explore</span></div>
+  <div class="sec-body">
+
+    <!-- mini card demo -->
+    <div class="pred-hero">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <div class="pred-hero-label">Rank #1 · 🏆 Winner</div>
+          <div class="pred-hero-name">CHANAKYA</div>
+          <div style="font-size:.72rem;color:rgba(255,255,255,.55);margin-top:2px">7:30 PM</div>
+        </div>
+        <div class="pred-hero-pts">555</div>
+      </div>
+    </div>
+
+    <div style="font-size:.72rem;color:#888;margin-bottom:8px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;">Tap name → see full team on cricket ground 👇</div>
+
+    <div class="pred-fields">
+      <div class="pred-field"><div class="lbl">Winner</div><div class="val">RCB</div><div class="pts">10 pts</div></div>
+      <div class="pred-field"><div class="lbl">1st Inn. Score</div><div class="val">198</div><div class="pts">7 pts</div></div>
+      <div class="pred-field"><div class="lbl">Captain · 2×</div><div class="val" style="color:#a8650f">Virat Kohli</div><div class="pts">294 pts</div></div>
+      <div class="pred-field"><div class="lbl">V.Captain · 1.5×</div><div class="val" style="color:#185fa5">Krunal Pandya</div><div class="pts">51 pts</div></div>
+    </div>
+
+    <div style="font-size:.72rem;color:#888;margin-bottom:8px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;">Tap player name → points breakdown popup 👇</div>
+
+    <div style="background:#f5f9ff;border-radius:10px;padding:10px 12px;margin-bottom:10px;">
+      <div style="font-family:'Teko',sans-serif;font-size:1.1rem;font-weight:700;color:#185fa5;margin-bottom:6px;">Virat Kohli</div>
+      <div style="display:flex;justify-content:center;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #e0e0e0;">
+        <div style="text-align:center"><div style="font-size:.65rem;color:#9e9e9e;letter-spacing:1px;text-transform:uppercase">TOTAL</div><div style="font-family:'Teko',sans-serif;font-size:1.8rem;font-weight:700;color:#0c447c">202</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;">
+        <div style="text-align:center;background:#e6f1fb;border-radius:6px;padding:5px 3px"><div style="font-size:.76rem;font-weight:700;color:#333">100</div><div style="font-size:.68rem;font-weight:600;color:#0d47a1">100 pts</div><div style="font-size:.6rem;color:#9e9e9e">Runs</div></div>
+        <div style="text-align:center;background:#e6f1fb;border-radius:6px;padding:5px 3px"><div style="font-size:.76rem;font-weight:700;color:#333">5</div><div style="font-size:.68rem;font-weight:600;color:#0d47a1">20 pts</div><div style="font-size:.6rem;color:#9e9e9e">4s</div></div>
+        <div style="text-align:center;background:#e6f1fb;border-radius:6px;padding:5px 3px"><div style="font-size:.76rem;font-weight:700;color:#333">6</div><div style="font-size:.68rem;font-weight:600;color:#0d47a1">48 pts</div><div style="font-size:.6rem;color:#9e9e9e">6s</div></div>
+        <div style="text-align:center;background:#e6f1fb;border-radius:6px;padding:5px 3px"><div style="font-size:.76rem;font-weight:700;color:#333">202</div><div style="font-size:.68rem;font-weight:600;color:#0d47a1">-</div><div style="font-size:.6rem;color:#9e9e9e">Total</div></div>
+      </div>
+    </div>
+
+    <div class="pred-feature">
+      <div class="pred-dot"></div>
+      <div class="pred-ftxt"><strong>Cricket Ground View</strong><span>Your team displayed on a cricket field — Winner at top, 5 players in diamond, Captain & VC at base</span></div>
+    </div>
+    <div class="pred-feature">
+      <div class="pred-dot"></div>
+      <div class="pred-ftxt"><strong>Color-coded Points</strong><span>Blue badges scale with intensity — light for low scores, dark navy for big hauls</span></div>
+    </div>
+    <div class="pred-feature">
+      <div class="pred-dot"></div>
+      <div class="pred-ftxt"><strong>Extraordinary Prediction</strong><span>50 points for correct condition, 100 points for exact answer</span></div>
+    </div>
+  </div>
+
+  <!-- SCORING RULES -->
+  <!-- SCORING RULEBOOK — extension of Predictions page -->
+  <div class="rules">
+    <div class="rules-title">📊 Full Scoring Rulebook</div>
+    <div style="font-size:.72rem;color:rgba(255,255,255,.6);margin:-8px 0 12px;">Exact points used to calculate every player's score</div>
+
+    <!-- FORMAT TABS (visual only, all 3 shown stacked) -->
+    <div style="display:flex;gap:6px;margin-bottom:10px;">
+      <div style="flex:1;text-align:center;background:rgba(240,180,41,.15);border:1px solid rgba(240,180,41,.4);border-radius:8px;padding:6px 4px;">
+        <div style="font-family:'Teko',sans-serif;font-size:.95rem;font-weight:700;color:#f6cd6b;">ODI</div>
+      </div>
+      <div style="flex:1;text-align:center;background:rgba(240,180,41,.15);border:1px solid rgba(240,180,41,.4);border-radius:8px;padding:6px 4px;">
+        <div style="font-family:'Teko',sans-serif;font-size:.95rem;font-weight:700;color:#f6cd6b;">T20</div>
+      </div>
+      <div style="flex:1;text-align:center;background:rgba(240,180,41,.15);border:1px solid rgba(240,180,41,.4);border-radius:8px;padding:6px 4px;">
+        <div style="font-family:'Teko',sans-serif;font-size:.95rem;font-weight:700;color:#f6cd6b;">TEST</div>
+      </div>
+    </div>
+
+    <!-- CORE BATTING/BOWLING (same across all 3 formats) -->
+    <div class="rules-grid">
+      <div class="rule-grp">
+        <div class="rule-grp-title">🏏 Batting (All Formats)</div>
+        <div class="rule-item"><span>Every run</span><span>+1 pt</span></div>
+        <div class="rule-item"><span>Four bonus</span><span>+4 pts</span></div>
+        <div class="rule-item"><span>Six bonus</span><span>+6 pts</span></div>
+        <div class="rule-item"><span>25 run bonus</span><span>+4 pts</span></div>
+        <div class="rule-item"><span>50 run bonus</span><span>+8 pts</span></div>
+      </div>
+      <div class="rule-grp">
+        <div class="rule-grp-title">⚾ Bowling (All Formats)</div>
+        <div class="rule-item"><span>Wicket (exc. run-out)</span><span>+30 pts</span></div>
+        <div class="rule-item"><span>3-wicket bonus</span><span>+4 pts</span></div>
+        <div class="rule-item"><span>4th, 5th wkt onward</span><span>+4 each</span></div>
+        <div class="rule-item"><span>Maiden over</span><span>+12 pts</span></div>
+      </div>
+    </div>
+
+    <!-- ODI STRIKE RATE / ECONOMY -->
+    <div style="margin-top:10px;background:rgba(255,255,255,.06);border-radius:10px;padding:10px 12px;">
+      <div style="font-size:.68rem;font-weight:700;color:#f0b429;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">ODI — Strike Rate (min. 20 balls)</div>
+      <div class="rule-item"><span>Below 40</span><span>−4 pts</span></div>
+      <div class="rule-item"><span>40 – 60</span><span>−2 pts</span></div>
+      <div class="rule-item"><span>100 – 120</span><span>+2 pts</span></div>
+      <div class="rule-item"><span>121 – 150</span><span>+4 pts</span></div>
+      <div class="rule-item"><span>Above 150</span><span>+6 pts</span></div>
+    </div>
+    <div style="margin-top:8px;background:rgba(255,255,255,.06);border-radius:10px;padding:10px 12px;">
+      <div style="font-size:.68rem;font-weight:700;color:#f0b429;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">ODI — Economy (min. 5 overs)</div>
+      <div class="rule-item"><span>Below 2.5</span><span>+6 pts</span></div>
+      <div class="rule-item"><span>2.51 – 4.5</span><span>+3 pts</span></div>
+      <div class="rule-item"><span>4.51 – 7</span><span>0 pts</span></div>
+      <div class="rule-item"><span>7.1 – 9</span><span>−3 pts</span></div>
+      <div class="rule-item"><span>Above 9.1</span><span>−6 pts</span></div>
+    </div>
+
+    <!-- T20 STRIKE RATE / ECONOMY -->
+    <div style="margin-top:12px;background:rgba(255,255,255,.06);border-radius:10px;padding:10px 12px;">
+      <div style="font-size:.68rem;font-weight:700;color:#f0b429;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">T20 — Strike Rate (min. 10 balls)</div>
+      <div class="rule-item"><span>Below 50</span><span>−4 pts</span></div>
+      <div class="rule-item"><span>50 – 75</span><span>−2 pts</span></div>
+      <div class="rule-item"><span>125 – 149.99</span><span>+2 pts</span></div>
+      <div class="rule-item"><span>150 – 175</span><span>+4 pts</span></div>
+      <div class="rule-item"><span>Above 175</span><span>+6 pts</span></div>
+    </div>
+    <div style="margin-top:8px;background:rgba(255,255,255,.06);border-radius:10px;padding:10px 12px;">
+      <div style="font-size:.68rem;font-weight:700;color:#f0b429;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">T20 — Economy (min. 2 overs)</div>
+      <div class="rule-item"><span>Below 3</span><span>+6 pts</span></div>
+      <div class="rule-item"><span>3.1 – 6</span><span>+3 pts</span></div>
+      <div class="rule-item"><span>6.1 – 9</span><span>0 pts</span></div>
+      <div class="rule-item"><span>9.1 – 12</span><span>−3 pts</span></div>
+      <div class="rule-item"><span>Above 12</span><span>−6 pts</span></div>
+    </div>
+
+    <!-- TEST NOTE -->
+    <div style="margin-top:12px;background:rgba(255,255,255,.06);border-radius:10px;padding:10px 12px;">
+      <div style="font-size:.68rem;font-weight:700;color:#f0b429;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;">TEST Format</div>
+      <div style="font-size:.76rem;color:rgba(255,255,255,.8);line-height:1.4;">Same batting & bowling points as above. <strong style="color:#fff">No points</strong> for Strike Rate, Economy, or Maiden overs in Test matches.</div>
+    </div>
+
+    <!-- MULTIPLIERS & TEAM RULES -->
+    <div style="margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div class="rule-grp">
+        <div class="rule-grp-title">✖️ Multipliers</div>
+        <div class="rule-item"><span>Captain</span><span>2× points</span></div>
+        <div class="rule-item"><span>Vice-Captain</span><span>1.5× points</span></div>
+      </div>
+      <div class="rule-grp">
+        <div class="rule-grp-title">👥 Team Rules</div>
+        <div class="rule-item"><span>Normal players</span><span>5 total</span></div>
+      </div>
+    </div>
+    <div style="margin-top:8px;background:rgba(255,255,255,.06);border-radius:10px;padding:10px 12px;font-size:.74rem;color:rgba(255,255,255,.8);line-height:1.5;">
+      <strong style="color:#fff">Team composition:</strong> 5 normal players (2 from Side A, 3 from Side B) + 1 unique Captain + 1 unique Vice-Captain. Captain and VC cannot repeat any Normal Player or each other.
+    </div>
+  </div>
+
+  <!-- POINTS PAGE -->
+  <div class="sec-hdr pts" style="margin-top:14px;">🏅 <span>Points Page</span></div>
+  <div class="sec-body">
+    <div class="pts-row">
+      <div class="pts-rank">1</div>
+      <div class="pts-nm">Ishan Kishan</div>
+      <div class="pts-bar-wrap"><div class="pts-bar" style="width:100%"></div></div>
+      <div class="pts-val">145</div>
+    </div>
+    <div class="pts-row">
+      <div class="pts-rank">2</div>
+      <div class="pts-nm">Abhishek Sharma</div>
+      <div class="pts-bar-wrap"><div class="pts-bar" style="width:91%"></div></div>
+      <div class="pts-val">132</div>
+    </div>
+    <div class="pts-row">
+      <div class="pts-rank">3</div>
+      <div class="pts-nm">Sanju Samson</div>
+      <div class="pts-bar-wrap"><div class="pts-bar" style="width:62%"></div></div>
+      <div class="pts-val">90</div>
+    </div>
+    <div style="font-size:.75rem;color:#888;margin-top:10px;line-height:1.5;">
+      Shows every player's <strong>Bat · Bowl · Field breakdown</strong> with Selected by%, Captain by%, V.Captain by%. <strong>Tap any player</strong> for a full points popup.
+    </div>
+  </div>
+
+  <!-- LEADERBOARD -->
+  <div class="sec-hdr lb">🏆 <span>Leaderboard Page</span></div>
+  <div class="sec-body">
+    <div class="lb-card">
+      <div class="lb-top">
+        <div class="lb-rk">1</div>
+        <div>
+          <div class="lb-nm">Pawan</div>
+          <div class="lb-sub">2 matches · Avg 600 pts</div>
+        </div>
+        <div style="font-family:'Teko',sans-serif;font-size:1.3rem;font-weight:700;color:#0c447c;margin-left:auto">1200</div>
+      </div>
+      <div class="lb-matches">
+        <span class="lb-match">IND vs IRE · 600</span>
+        <span class="lb-match">3rd T20 · 600</span>
+      </div>
+    </div>
+    <div class="lb-card">
+      <div class="lb-top">
+        <div class="lb-rk">2</div>
+        <div>
+          <div class="lb-nm">Subbu</div>
+          <div class="lb-sub">2 matches · Avg 550 pts</div>
+        </div>
+        <div style="font-family:'Teko',sans-serif;font-size:1.3rem;font-weight:700;color:#0c447c;margin-left:auto">1100</div>
+      </div>
+      <div class="lb-matches">
+        <span class="lb-match">IND vs IRE · 300</span>
+        <span class="lb-match">3rd T20 · 800</span>
+      </div>
+    </div>
+    <div style="font-size:.75rem;color:#888;margin-top:10px;line-height:1.5;">
+      Sorted by <strong>Average Points</strong> (most fair across players who joined mid-series). Tap to see full match history.
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div class="footer-logo">MPL 🏏</div>
+    <div class="footer-sub">My Prediction League · Live every match</div>
+  </div>
+
+</div>
+</body>
+</html>
