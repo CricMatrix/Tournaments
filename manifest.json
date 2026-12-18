@@ -1,6 +1,6 @@
 {
   "name": "Cricmatrix",
-  "short_name": "Cricmatrix",
+  "short_name": "Cricmatrix_Tournaments",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
