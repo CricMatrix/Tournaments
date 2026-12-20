@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<link rel="icon" type="image/logo.png" href="logo.png">
+<link rel="icon" type="image/png" href="logo.png">
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"/>
 <title>Cricmatrix</title>
 
 <!-- PWA / "Add to Home Screen" support — makes it open full-screen like a real app -->
@@ -649,14 +649,66 @@ body{font-family:'Barlow',sans-serif;background:#f5f5f5;color:#212121;min-height
 /* ── Stadium background (bg.jpg): sky on top → stands with spectators → ground below ── */
 html{background:#0a1f6b;}
 body{background:transparent;}
-body::before{content:'';position:fixed;inset:0;z-index:-1;background:#0a1f6b url('bg.jpg') center top/cover no-repeat;}
+body::before{content:'';position:fixed;inset:0;z-index:-1;background:#0a1f6b;}
+body.theme-stadium::before{background:#0a1f6b url('bg.jpg') center top/cover no-repeat;}
 .hdr{background:rgba(255,255,255,.93);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:3px solid rgba(198,40,40,.85);}
 .bottom-nav{background:rgba(255,255,255,.96);}
 .sh{border-bottom-color:rgba(255,255,255,.4);}
 .sh-t{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.65);}
-.sh-b{color:#e3f2fd;text-shadow:0 1px 6px rgba(0,0,0,.6);}
+.sh-b{color:#fff;background:rgba(255,255,255,.2);text-shadow:none;}
 .status,.status h3,.status p{color:#fff!important;text-shadow:0 1px 8px rgba(0,0,0,.7);}
 .past-status{color:#212121;}
+
+/* ── Theme: navy (IPL-website look) ── */
+body.theme-navy::before{background:
+  radial-gradient(circle at 93% 5%,rgba(0,174,239,.6) 0 64px,transparent 65px),
+  linear-gradient(113deg,transparent 80%,rgba(0,174,239,.4) 80.2% 87%,transparent 87.2%),
+  linear-gradient(180deg,#1a3a8a 0,#0d2268 200px,#050647 560px,#02032f 100%);
+  background-size:100% 240px,100% 240px,100% 100%;background-repeat:no-repeat;}
+body.theme-navy .hdr{background:#17358a;border-bottom:0;}
+body.theme-navy .hdr h1,body.theme-navy .hdr h1 span:not(.brand-accent){color:#fff;}
+body.theme-navy .brand-accent{color:#ff5a5f;}
+body.theme-navy .tourney-tag{color:#7fd3ff;}
+body.theme-navy .hdr #hdr-timer,body.theme-navy .hdr #hdr-timer *{color:#fff;}
+body.theme-navy .hero-top{background:#0a1a5c;}
+body.theme-navy .hero-card{box-shadow:0 10px 24px -8px rgba(0,0,0,.6);}
+/* ── Centre nav button = your own image (nav.png) ── */
+.bn-center-circle{width:64px;height:64px;background:none!important;border:0!important;box-shadow:none!important;margin-top:-28px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35));}
+.bn-center-circle img{width:64px;height:64px;border-radius:0;object-fit:contain;}
+.bn-center.active .bn-center-circle{filter:drop-shadow(0 0 7px rgba(0,150,255,.95)) drop-shadow(0 4px 8px rgba(0,0,0,.35));}
+/* ── Team colours (from Bilateral column M) ── */
+.hero-card.team-colors .hero-scores{background:linear-gradient(113deg,var(--t1) 0 49.7%,var(--t2) 50.3% 100%);}
+.hero-card.team-colors .hero-vs{background:rgba(0,0,0,.45);color:#fff;}
+.hero-team{flex-direction:column;gap:3px;}
+.hero-flag-wrap{order:-1;width:50px;height:50px;border-radius:0;overflow:visible;background:none;}
+.hero-flag-wrap img{object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35));}
+.hero-team .nm{color:var(--hfg,rgba(255,255,255,.85));}
+.hero-team .sc,.hero-team .sc-line2{color:var(--hfg,#fff);}
+.hero-team .sc-line1{color:var(--hfg,rgba(255,255,255,.75));}
+.hero-team .nm{font-size:.6rem;letter-spacing:.02em;white-space:normal;line-height:1.1;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:center;text-overflow:ellipsis;margin-bottom:1px;}
+.hero-team{padding:0 4px;}
+.hero-flag-wrap{position:relative;z-index:2;}
+.pts-photo{width:42px;height:42px;border-radius:50%;overflow:hidden;flex-shrink:0;background:#e8eaf6;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.2);}
+.pts-photo img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block;}
+
+/* ── Mobile-app behaviour: fits the screen, no zoom, no sideways scroll ── */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden;}
+body{max-width:100vw;overflow-x:clip;touch-action:manipulation;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none;}
+img,svg,video{max-width:100%;}
+input,select,textarea{font-size:16px!important;}          /* iOS zooms the page when a smaller field is focused */
+.hdr{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));}
+@media(max-width:480px){.hdr{padding-top:calc(10px + env(safe-area-inset-top,0px));padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px));}}
+.bottom-nav{padding-bottom:env(safe-area-inset-bottom,0px);}
+/* ── Exit popup (back button) ── */
+.exit-overlay{display:none;position:fixed;inset:0;z-index:3000;align-items:center;justify-content:center;background:rgba(0,0,10,.6);}
+.exit-overlay.open{display:flex;}
+.exit-box{background:#fff;border-radius:16px;padding:20px 18px 16px;width:86%;max-width:320px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.45);animation:popIn .2s ease;}
+.exit-box h3{font-family:'Oswald',sans-serif;font-size:1.1rem;color:#1a1a1a;margin-bottom:6px;}
+.exit-box p{font-size:.85rem;color:#666;margin-bottom:16px;}
+.exit-btns{display:flex;gap:10px;}
+.exit-btns button{flex:1;padding:11px;border-radius:10px;border:0;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.95rem;letter-spacing:.4px;cursor:pointer;}
+.exit-stay{background:#c62828;color:#fff;}
+.exit-leave{background:#f0f0f0;color:#444;}
 </style>
 </head>
 <body>
@@ -929,9 +981,10 @@ body::before{content:'';position:fixed;inset:0;z-index:-1;background:#0a1f6b url
 <script>
 /* ═══════════ CONFIG — the only block you edit for a new tournament ═══════════ */
 const CONFIG={
-  TITLE:'IPL 2027',                                   // shown next to the logo
-  SHEET_ID:'https://docs.google.com/spreadsheets/d/12S9LGR7ETdvdMllroCKu98E4ckT0z1rSagbcegcW0Qg/edit?gid=1583000025#gid=1583000025',                   // the long id in the sheet URL
-  APPS_SCRIPT_URL:'https://script.google.com/macros/s/AKfycbxEmrQODm0TgnRPjGsSEuRIivwmbwziNeOQ1H2Ja3hbKW3mtYlC-JxRaL4xW1bd3_MrlA/exec',                // Apps Script → Deploy → Web app URL (…/exec)
+  TITLE:'IPL 2027',
+  THEME:'navy',                                       // 'navy' = IPL-website look · 'stadium' = the stadium photo (bg.jpg)                                   // shown next to the logo
+  SHEET_ID:'12S9LGR7ETdvdMllroCKu98E4ckT0z1rSagbcegcW0Qg',      // the long id between /d/ and /edit in the sheet URL
+  APPS_SCRIPT_URL:'https://script.google.com/macros/s/AKfycbxEmrQODm0TgnRPjGsSEuRIivwmbwziNeOQ1H2Ja3hbKW3mtYlC-JxRaL4xW1bd3_MrlA/exec',   // Apps Script → Deploy → Web app URL (…/exec)
   LEADERBOARD_GID:1532066055,                         // #gid= of the Leaderboard tab
   BILATERAL_GID:638993616,                            // #gid= of the Bilateral tab
   FIREBASE:{apiKey:'AIzaSyDHfNRHfoF8_6PwcqO_oM9Z-wgBvZrvsuQ',authDomain:'cricket-66788.firebaseapp.com',projectId:'cricket-66788',appId:'1:558599764488:web:a86f64d29a0dd06669efbd'},   // Firebase console → Project settings → Your apps (Web)
@@ -1320,6 +1373,7 @@ async function loadPointsTab(){
       sc=await ensureScData();
       narrow=false;
     }
+    try{ await ensureSquadRoleData(); }catch(e){ console.warn('Player photos unavailable for Points tab:',e.message); }
     renderPoints(sc,narrow);
     hd('pts-ld');sh('pts-main');hd('pts-err');
   }catch(e){
@@ -1360,13 +1414,15 @@ function renderScorecard(pred,sc){
   const i2score=cel(sc,2,90);  /* CI4 */
 
   /* Hero scoreboard — team names (linked) + scores + flags */
-  $('score-t1-nm').innerHTML=i1team?teamLink(i1team):'Team 1';
+  $('score-t1-nm').innerHTML=i1team?teamLink(i1team):((_squadRoleCache&&_squadRoleCache.teamA)||'Team 1');
   $('score-t1-sc').innerHTML=heroScoreHtml(i1score);
-  $('score-t2-nm').innerHTML=i2team?teamLink(i2team):'Team 2';
+  $('score-t2-nm').innerHTML=i2team?teamLink(i2team):((_squadRoleCache&&_squadRoleCache.teamB)||'Team 2');
   $('score-t2-sc').innerHTML=heroScoreHtml(i2score);
-  const flag1=lookupTeamLogo(i1team), flag2=lookupTeamLogo(i2team);
-  $('score-t1-flag').innerHTML=flag1?`<img src="${esc(flag1)}" alt="${esc(i1team)}" loading="lazy" onerror="this.parentElement.innerHTML=''">`:'';
-  $('score-t2-flag').innerHTML=flag2?`<img src="${esc(flag2)}" alt="${esc(i2team)}" loading="lazy" onerror="this.parentElement.innerHTML=''">`:'';
+  const hA=i1team||(_squadRoleCache&&_squadRoleCache.teamA)||'', hB=i2team||(_squadRoleCache&&_squadRoleCache.teamB)||'';
+  applyHeroColors(hA,hB);
+  const flag1=lookupTeamLogo(hA), flag2=lookupTeamLogo(hB);
+  $('score-t1-flag').innerHTML=flag1?`<img src="${esc(flag1)}" alt="${esc(hA)}" loading="lazy" onerror="this.parentElement.innerHTML=''">`:'';
+  $('score-t2-flag').innerHTML=flag2?`<img src="${esc(flag2)}" alt="${esc(hB)}" loading="lazy" onerror="this.parentElement.innerHTML=''">`:'';
 
   /* Nothing has happened yet (both innings still at 0 or blank) —
      show Match Info only, skip the live box + empty scorecard tables */
@@ -2281,6 +2337,29 @@ function closePlayerPopup(){
 function toggleCard(card){card.classList.toggle('open');}
 
 /* ── POINTS TABLE ── */
+/* Player photo for any screen: Bilateral I/J list, matched loosely (scorecard names like "S Sudharsan"
+   find "Sai Sudharsan"); falls back to the shared default J1, or '' if none. */
+function lookupPlayerPhoto(name){
+  const sq=_squadRoleCache;
+  const map=(sq&&sq.photoMap)||predictState.photoMap||{};
+  const def=((sq&&sq.defaultPhotoUrl)||predictState.defaultPhotoUrl||'').trim();
+  if(!name)return def;
+  if(map[name])return map[name];
+  const clean=cleanPName(name),keys=Object.keys(map);
+  let k=keys.find(x=>cleanPName(x)===clean);
+  if(!k){
+    const toks=clean.split(' ').filter(Boolean);
+    if(toks.length){
+      const last=toks[toks.length-1],ini=toks[0][0];
+      const lastOf=x=>{const t=cleanPName(x).split(' ').filter(Boolean);return t[t.length-1];};
+      const hits=keys.filter(x=>lastOf(x)===last&&cleanPName(x)[0]===ini);
+      if(hits.length===1)k=hits[0];
+      else{const sur=keys.filter(x=>lastOf(x)===last);if(sur.length===1)k=sur[0];}
+    }
+  }
+  return k?map[k]:def;
+}
+
 function renderPoints(sc,narrow){
   const list=$('pts-list');list.innerHTML='';
   /* narrow fetch: row = [Name,TotalPts,BatPts,BowlPts,FieldPts,Sel%,Cap%,VC%] starting at 0
@@ -2305,13 +2384,18 @@ function renderPoints(sc,narrow){
     .filter(c=>c[0])
     .sort((a,b)=>n0(b[1])-n0(a[1]));
 
+  const photos=sorted.map(c=>(lookupPlayerPhoto(c[0])||'').trim());
+  const anyPhoto=photos.some(Boolean);
   sorted.forEach((c,i)=>{
     const [name,total,bat,bowl,field,sel,cap,vc]=c;
     const row=document.createElement('div');
     row.className='pts-row';row.style.animationDelay=(i*.03)+'s';
+    const ph=photos[i];
+    const photoHtml=anyPhoto?`<span class="pts-photo">${ph?`<img src="${esc(ph)}" alt="${esc(name)}" loading="lazy" onerror="this.remove()">`:''}</span>`:'';
     row.innerHTML=`
       <div class="pts-top">
         <span class="pts-rank">${i+1}</span>
+        ${photoHtml}
         <span class="pts-nm">${playerLink(name)}</span>
         <span class="pts-val">${total||'0'}</span>
       </div>
@@ -2827,6 +2911,8 @@ function renderPredictWinner(){
     const btn=document.createElement('div');
     btn.className='predict-winner-btn'+(predictState.winner===team?' active':'');
     btn.textContent=team;
+    const tc=teamColorOf(team);
+    if(tc){ if(predictState.winner===team){btn.style.background=tc;btn.style.borderColor=tc;btn.style.color=readableOn(tc);} else btn.style.borderLeft='6px solid '+tc; }
     btn.onclick=()=>{predictState.winner=team;renderPredictWinner();};
     row.appendChild(btn);
   });
@@ -2845,6 +2931,7 @@ function renderPredictSquadList(){
 
   [[predictState.teamA,predictState.squadA,colA,teamACount],[predictState.teamB,predictState.squadB,colB,teamBCount]].forEach(([teamName,squad,col,teamCount])=>{
     const hdr=document.createElement('div');hdr.className='predict-team-hdr2';hdr.textContent=teamName;
+    {const tc=teamColorOf(teamName);if(tc)hdr.style.boxShadow='inset 0 -4px 0 '+tc;}
     col.appendChild(hdr);
     squad.forEach(player=>{
       const isSelected=predictState.selectedPlayers.includes(player);
@@ -3010,10 +3097,12 @@ async function ensureSquadRoleData(){
      screen has on hand (Bilateral's own "India"/"Afghanistan" full names
      here, but the live Scorecard sheet uses short codes like "IND"/"AFG" —
      see lookupTeamLogo()), so either form resolves to the same flag. */
-  const teamLogoMap={};
+  const teamLogoMap={}, teamColorMap={};
   rows.slice(1,40).forEach(r=>{
-    const tn=(r[11]||'').trim(), flag=(r[12]||'').trim();
-    if(tn&&flag)teamLogoMap[tn]=flag;
+    const tn=(r[11]||'').trim(), m=(r[12]||'').trim(), n=(r[13]||'').trim();
+    if(!tn)return;
+    if(/^(https?:|data:|\/)/i.test(m)){ if(m)teamLogoMap[tn]=m; }          /* old layout: M = logo link */
+    else{ const c=normColor(m); if(c)teamColorMap[tn]=c; if(n)teamLogoMap[tn]=n; }   /* new layout: M = colour, N = logo link */
   });
   const deadlineStr=(rows[0]||[])[7]||'';
   /* Max players allowed from one side — normally 10 (leaves at least 1
@@ -3024,7 +3113,7 @@ async function ensureSquadRoleData(){
      for a specific match. */
   const teamCapMaxRaw=parseInt((rows[0]||[])[13],10);
   const teamCapMax=(Number.isFinite(teamCapMaxRaw)&&teamCapMaxRaw>0)?teamCapMaxRaw:10;
-  _squadRoleCache={teamA,teamB,squadA,squadB,roleMap,photoMap,shortNameMap,defaultPhotoUrl,teamLogoMap,teamCapMax,deadlineStr};
+  _squadRoleCache={teamA,teamB,squadA,squadB,roleMap,photoMap,shortNameMap,defaultPhotoUrl,teamLogoMap,teamColorMap,teamCapMax,deadlineStr};
   return _squadRoleCache;
 }
 
@@ -3033,18 +3122,51 @@ async function ensureSquadRoleData(){
    refer to the same team differently. Exact match first, then substring
    either direction (same approach as ActualScoreSync.gs's team matching
    on the Apps Script side). Returns '' if no flag is set for this team. */
-function lookupTeamLogo(label){
+function lookupTeamAttr(label,mapName){
   const sq=_squadRoleCache;
-  const map=(sq&&sq.teamLogoMap)||{};
+  const map=(sq&&sq[mapName])||{};
   const clean=(label||'').trim();
   if(!clean)return'';
   if(map[clean])return map[clean];
   const cLower=clean.toLowerCase();
+  const ini=k=>k.split(/\s+/).map(w=>w[0]).join('').toLowerCase();
   const key=Object.keys(map).find(k=>{
     const kLower=k.toLowerCase();
-    return kLower===cLower||kLower.includes(cLower)||cLower.includes(kLower);
+    return kLower===cLower||kLower.includes(cLower)||cLower.includes(kLower)||(k.includes(' ')&&ini(k)===cLower);
   });
   return key?map[key]:'';
+}
+function lookupTeamLogo(label){return lookupTeamAttr(label,'teamLogoMap');}
+function teamColorOf(label){return lookupTeamAttr(label,'teamColorMap');}
+
+/* "#C8102E" / "C8102E" / "red" → a valid CSS colour, else '' */
+function normColor(s){
+  s=(s||'').trim();if(!s)return'';
+  if(/^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(s))return'#'+s;
+  if(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(s))return s;
+  try{if(window.CSS&&CSS.supports('color',s))return s.toLowerCase();}catch(e){}
+  return'';
+}
+function _rgbOf(c){
+  const d=document.createElement('div');d.style.color=c;d.style.display='none';document.body.appendChild(d);
+  const v=getComputedStyle(d).color;d.remove();
+  const m=v.match(/\d+(\.\d+)?/g)||[0,0,0];return m.slice(0,3).map(Number);
+}
+/* white or near-black text, whichever reads better on this colour */
+function readableOn(c){
+  const [r,g,b]=_rgbOf(c).map(v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);});
+  return (0.2126*r+0.7152*g+0.0722*b)>0.38?'#111':'#fff';
+}
+function applyHeroColors(t1,t2){
+  const card=document.querySelector('.hero-card');if(!card)return;
+  const c1=teamColorOf(t1),c2=teamColorOf(t2);
+  if(!c1&&!c2){card.classList.remove('team-colors');return;}
+  const f1=c1||'#c62828',f2=c2||'#0d2268';
+  card.style.setProperty('--t1',f1);card.style.setProperty('--t2',f2);
+  const els=card.querySelectorAll('.hero-scores .hero-team');
+  if(els[0])els[0].style.setProperty('--hfg',readableOn(f1));
+  if(els[1])els[1].style.setProperty('--hfg',readableOn(f2));
+  card.classList.add('team-colors');
 }
 
 /* Team-labeled innings name.
@@ -3931,6 +4053,50 @@ async function openTokens(){
   }
 }
 
+
+/* ═══════════ APP FEEL: no pinch / double-tap zoom, Back-button popup ═══════════ */
+['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));   // iOS pinch
+document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});                    // other browsers' pinch
+let _lastTouchEnd=0;
+document.addEventListener('touchend',e=>{const t=Date.now();if(t-_lastTouchEnd<=300&&!/^(INPUT|SELECT|TEXTAREA|BUTTON|A)$/.test((e.target&&e.target.tagName)||''))e.preventDefault();_lastTouchEnd=t;},{passive:false});   // double-tap zoom
+document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault();},{passive:false});                                              // ctrl+wheel (desktop browsers)
+
+/* Back button: first closes anything that is open (overlays/popups); otherwise asks "Leave?".
+   Browsers only keep a history entry that was added after the user touched the page, so the
+   trap is armed on the first tap. */
+let _backArmed=false,_exiting=false;
+const _overlayIds=['pastOverlay','playerPopup','previewModal','predModal'];   // top-most (highest z-index) first
+function _openOverlay(){return _overlayIds.map($).find(el=>el&&el.classList.contains('open'))||null;}
+function _closeTopOverlay(){
+  const el=_openOverlay();if(!el)return false;
+  if(el.id==='pastOverlay')closePastMatches();
+  else if(el.id==='predModal')closePredModal();
+  else if(el.id==='previewModal')closePredictPreview();
+  else if(el.id==='playerPopup')closePlayerPopup();
+  return true;
+}
+function _armBack(){
+  if(_backArmed)return;_backArmed=true;
+  try{history.pushState({cm:'trap'},'',location.href);}catch(e){}
+}
+['pointerdown','touchstart','click','keydown'].forEach(ev=>window.addEventListener(ev,_armBack,{once:true,passive:true}));
+window.addEventListener('popstate',()=>{
+  if(_exiting)return;
+  if(!_backArmed)return;
+  /* we just went "back" onto the base entry — put the trap back so the next Back is caught too */
+  try{history.pushState({cm:'trap'},'',location.href);}catch(e){}
+  if(_closeTopOverlay())return;
+  const ex=$('exitOverlay');
+  if(ex.classList.contains('open')){exitStay();return;}      // Back pressed again while the popup is showing = Stay
+  ex.classList.add('open');
+});
+function exitStay(){$('exitOverlay').classList.remove('open');}
+function exitLeave(){
+  _exiting=true;$('exitOverlay').classList.remove('open');
+  history.go(-2);                                            // past the base entry and our trap
+  setTimeout(()=>{_exiting=false;try{window.close();}catch(e){}},400);   // installed app with no earlier page: close it if the browser allows
+}
+
 /* ── Splash screen ── shown for a minimum of ~2.5s, but held longer if
    the initial Scorecard data is still loading past that point. */
 const SPLASH_MIN_MS=2500;
@@ -3952,6 +4118,7 @@ try{
   if(saved&&VALID_TABS.includes(saved))_savedTab=saved;
 }catch(e){}
 
+document.body.classList.add('theme-'+(CONFIG.THEME||'navy'));
 document.title=CONFIG.TITLE+' · Cricmatrix';{const t=$('tourney-tag');if(t)t.textContent=CONFIG.TITLE;}
 authInit();
 if(_savedTab==='sc'){
@@ -4015,6 +4182,18 @@ setInterval(()=>{refreshActiveTab();},15*60*1000);
   </div>
 </div>
 
+<!-- Exit confirmation (shown when the phone's Back button is pressed on the home screen) -->
+<div class="exit-overlay" id="exitOverlay">
+  <div class="exit-box">
+    <h3>Leave Cricmatrix?</h3>
+    <p>Your predictions are saved. Do you really want to exit?</p>
+    <div class="exit-btns">
+      <button class="exit-leave" onclick="exitLeave()">Exit</button>
+      <button class="exit-stay" onclick="exitStay()">Stay</button>
+    </div>
+  </div>
+</div>
+
 <!-- Bottom navigation -->
 <div class="bottom-nav">
   <div class="bn-item" id="bn-btn-pred" onclick="switchTab('pred')">
@@ -4024,7 +4203,7 @@ setInterval(()=>{refreshActiveTab();},15*60*1000);
     <span class="bn-icon">🎖️</span><span class="bn-lbl">Points</span>
   </div>
   <div class="bn-item bn-center active" id="bn-btn-sc" onclick="switchTab('sc')">
-    <div class="bn-center-circle"><img src="logo.png" onerror="this.style.display='none'" alt="Cricmatrix"/></div>
+    <div class="bn-center-circle"><img src="nav.png" onerror="this.style.display='none'" alt="Scorecard"/></div>
     <span class="bn-lbl bn-center-lbl">Scorecard</span>
   </div>
   <div class="bn-item" id="bn-btn-lb" onclick="switchTab('lb')">
