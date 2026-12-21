@@ -1029,6 +1029,8 @@ async function fetchTO(url,ms=25000){
     return await fetch(url,{signal:ctrl.signal});
   }catch(e){
     if(e.name==='AbortError')throw new Error('Sheet took too long to respond (it may still be recalculating live data) — please try again.');
+    if(e instanceof TypeError&&/docs\.google\.com\/spreadsheets/.test(url))
+      throw new Error('Google blocked the download of your sheet. In the sheet: Share → General access = "Anyone with the link" (Viewer), then click the gear icon in the Share box and turn ON "Viewers and commenters can see the option to download, print, and copy". Tap "Find the problem" for details.');
     throw e;
   }finally{
     clearTimeout(t);
@@ -4160,7 +4162,7 @@ async function runDiagnostics(){
   add(/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(CONFIG.APPS_SCRIPT_URL),'APPS_SCRIPT_URL','Must end with /exec (Deploy → Web app).');
   const fb=CONFIG.FIREBASE||{};add(!!(fb.apiKey&&fb.authDomain&&fb.projectId&&fb.appId),'Firebase keys in CONFIG','apiKey, authDomain, projectId and appId must all be filled.');
   let r=await tryDo(async()=>{const x=await fetchTO(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv`);if(!x.ok)throw new Error('HTTP '+x.status);const t=await x.text();if(t.startsWith('<!'))throw new Error('not shared');return parseCSV(t);});
-  if(r.e)add(false,'Sheet is readable',r.e+' — share it: Share → General access → Anyone with the link → Viewer.');
+  if(r.e)add(false,'Google allows downloading your sheet as CSV','Your browser could not download it ('+r.e.replace(/^Google blocked.*$/,'blocked')+'). This is the most common cause of "nothing loads". Fix: Share → General access = "Anyone with the link" (Viewer); then the gear icon in the Share box → turn ON "Viewers and commenters can see the option to download, print, and copy". Test: open https://docs.google.com/spreadsheets/d/'+CONFIG.SHEET_ID+'/export?format=csv in a private/incognito window — a file should download.');
   else{const pr=r.v;const a45=((pr[44]||[])[0]||'').trim();
     add(true,'First tab read ('+pr.length+' rows)','The page reads predictions from the FIRST (leftmost) tab. Row 1 starts with: "'+((pr[0]||[])[0]||'')+'", "'+((pr[0]||[])[1]||'')+'".');
     add(/scorecard\s*(t20|odi|test)/i.test(a45),'First tab cell A45 says which scorecard to use','Found: "'+a45+'". It must be "Scorecard T20", "Scorecard ODI" or "Scorecard Test" — otherwise the first tab is probably NOT Prediction LO.');
@@ -4169,7 +4171,7 @@ async function runDiagnostics(){
       add(!sr.e,'Tab "'+a45+'" exists',sr.e||'');}}
   const bg=await tryDo(()=>fetchSheetByGidDirect(CONFIG.BILATERAL_GID));
   const bn=await tryDo(()=>fetchSheetByNameRaw('Bilateral'));
-  add(!bg.e,'Bilateral tab number ('+CONFIG.BILATERAL_GID+')',bg.e?('Not found: '+bg.e+'. '+(bn.e?'':'The page is using the tab NAME instead, so this still works — but set the right number anyway (open the Bilateral tab, copy the number after gid= from the address bar).')):'');
+  add(!bg.e,'Bilateral tab number ('+CONFIG.BILATERAL_GID+') downloads as CSV',bg.e?('Failed: '+bg.e+'. '+(bn.e?'':'The page is using a BACKUP method (by tab name) that can drop photos, logos and colours — so squads load but pictures may be missing. Fix the download permission above; if that already works, set the right number (open the Bilateral tab, copy the number after gid= from the address bar).')):'');
   add(!bn.e,'Bilateral tab named "Bilateral"',bn.e||'');
   if(bg.e&&bn.e)add(false,'Squads cannot be read','Neither the tab number nor the tab name worked. Rename the tab exactly "Bilateral" and share the sheet.');
   const sq=await tryDo(()=>ensureSquadRoleData());
