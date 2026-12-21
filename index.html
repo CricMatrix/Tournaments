@@ -709,6 +709,7 @@ input,select,textarea{font-size:16px!important;}          /* iOS zooms the page 
 .exit-btns button{flex:1;padding:11px;border-radius:10px;border:0;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.95rem;letter-spacing:.4px;cursor:pointer;}
 .exit-stay{background:#c62828;color:#fff;}
 .exit-leave{background:#f0f0f0;color:#444;}
+#predict-main.squads-failed>.predict-card:not(#pf-account-card),#predict-main.squads-failed>.predict-btn-row,#predict-main.squads-failed>#pf-status{display:none!important;}
 </style>
 </head>
 <body>
@@ -905,6 +906,7 @@ input,select,textarea{font-size:16px!important;}          /* iOS zooms the page 
           <div class="acct-row"><span>Playing as</span><b id="acct-name-show"></b><button type="button" class="link-btn" onclick="authSignOut()">Sign out</button></div>
         </div>
         <div id="acct-msg" class="acct-err" style="display:none"></div>
+        <div style="text-align:center"><button type="button" class="link-btn" style="color:#999;font-weight:500" onclick="runDiagnostics()">Having trouble? Check my setup</button></div>
         <input type="hidden" id="pf-name"/>
         <div id="pf-edit-note" style="display:none;margin-top:8px;padding:8px 10px;background:#fff3e0;border:1px solid #ffcc80;border-radius:6px;font-size:.78rem;color:#a8650f;font-weight:600;">✏️ Editing your existing prediction</div>
         <div id="pf-edit-error" style="display:none;margin-top:8px;padding:8px 10px;background:#ffebee;border:1px solid #ef9a9a;border-radius:6px;font-size:.78rem;color:#c62828;font-weight:600;"></div>
@@ -1385,7 +1387,7 @@ async function loadPointsTab(){
 async function loadLeaderboardTab(){
   sh('lb-ld');hd('lb-main');hd('lb-err');
   try{
-    const lb=await fetchSheetByGid(CONFIG.LEADERBOARD_GID);
+    const lb=await fetchLeaderboardRows();
     renderLeaderboard(lb);
     hd('lb-ld');sh('lb-main');hd('lb-err');
   }catch(e){
@@ -1414,9 +1416,9 @@ function renderScorecard(pred,sc){
   const i2score=cel(sc,2,90);  /* CI4 */
 
   /* Hero scoreboard — team names (linked) + scores + flags */
-  $('score-t1-nm').innerHTML=i1team?teamLink(i1team):((_squadRoleCache&&_squadRoleCache.teamA)||'Team 1');
+  $('score-t1-nm').innerHTML=i1team?teamLinkShort(i1team):((_squadRoleCache&&_squadRoleCache.teamA)||'Team 1');
   $('score-t1-sc').innerHTML=heroScoreHtml(i1score);
-  $('score-t2-nm').innerHTML=i2team?teamLink(i2team):((_squadRoleCache&&_squadRoleCache.teamB)||'Team 2');
+  $('score-t2-nm').innerHTML=i2team?teamLinkShort(i2team):((_squadRoleCache&&_squadRoleCache.teamB)||'Team 2');
   $('score-t2-sc').innerHTML=heroScoreHtml(i2score);
   const hA=i1team||(_squadRoleCache&&_squadRoleCache.teamA)||'', hB=i2team||(_squadRoleCache&&_squadRoleCache.teamB)||'';
   applyHeroColors(hA,hB);
@@ -2763,10 +2765,38 @@ let _predictTimerInterval=null;
 /* Direct CSV export by gid — does NOT skip row 1 (unlike gviz/tq) */
 async function fetchSheetByGidDirect(gid){
   const r=await fetchTO(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${gid}`);
-  if(!r.ok)throw new Error('Bilateral sheet HTTP '+r.status);
+  if(!r.ok)throw new Error('HTTP '+r.status);
   const t=await r.text();
-  if(t.startsWith('<!'))throw new Error('Bilateral sheet not accessible');
+  if(t.startsWith('<!'))throw new Error('not accessible (share the sheet as "Anyone with the link")');
   return parseCSV(t);
+}
+/* Read a tab by its NAME (no tab number needed). headers=0 keeps row 1 as data. */
+async function fetchSheetByNameRaw(name){
+  const r=await fetchTO(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&headers=0&sheet=${encodeURIComponent(name)}`);
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const t=await r.text();
+  const m=t.match(/setResponse\(([\s\S]*)\);?\s*$/);
+  if(!m)throw new Error('unexpected reply (share the sheet as "Anyone with the link")');
+  const j=JSON.parse(m[1]);
+  if(j.status==='error')throw new Error((j.errors&&j.errors[0]&&(j.errors[0].detailed_message||j.errors[0].message))||'tab not found');
+  const cols=j.table.cols.length;
+  return j.table.rows.map(row=>{const out=[];for(let c=0;c<cols;c++){const cell=row.c&&row.c[c];out.push(cell==null?'':(cell.f!=null&&cell.f!==''?String(cell.f):(cell.v==null?'':String(cell.v))));}return out;});
+}
+/* Bilateral: try the tab number from CONFIG first, then the tab named "Bilateral" — so a wrong number
+   after copying a sheet no longer breaks the app. */
+async function fetchBilateralRows(){
+  const errs=[];
+  try{return await fetchSheetByGidDirect(CONFIG.BILATERAL_GID);}catch(e){errs.push('tab number '+CONFIG.BILATERAL_GID+': '+e.message);}
+  try{return await fetchSheetByNameRaw('Bilateral');}catch(e){errs.push('tab named "Bilateral": '+e.message);}
+  throw new Error('Could not read the Bilateral tab ('+errs.join(' | ')+')');
+}
+async function fetchLeaderboardRows(){
+  try{return await fetchSheetByGid(CONFIG.LEADERBOARD_GID);}catch(e){
+    const r=await fetchTO(`${BASE}&sheet=${encodeURIComponent('Leaderboard')}`);
+    if(!r.ok)throw e;
+    const t=await r.text();if(t.startsWith('<!'))throw e;
+    return parseCSV(t);
+  }
 }
 
 /* Parse deadline — anchor to IST (+05:30) so it's the SAME moment
@@ -2788,6 +2818,7 @@ function parseDeadlineStr(deadlineStr){
 
 async function loadPredictTab(){
   sh('predict-ld');hd('predict-main');hd('predict-err');
+  $('predict-main').classList.remove('squads-failed');
   try{
     const sq=await ensureSquadRoleData();
     const{teamA,teamB,squadA,squadB,roleMap,photoMap,shortNameMap,defaultPhotoUrl,teamCapMax,deadlineStr}=sq;
@@ -2848,7 +2879,13 @@ async function loadPredictTab(){
 
   }catch(e){
     console.error(e);
-    hd('predict-ld');hd('predict-main');sh('predict-err');
+    hd('predict-ld');
+    $('predict-err').innerHTML=`<h3>⚠️ Could not load squads</h3><p style="font-size:.82rem;word-break:break-word">${esc(e.message)}</p>
+      <button class="rbtn" style="margin-top:10px" onclick="_squadRoleCache=null;_tabLoaded.predict=false;switchTab('predict')">Retry</button>
+      <button class="rbtn" style="margin-top:10px" onclick="runDiagnostics()">🩺 Find the problem</button>`;
+    sh('predict-err');
+    /* keep the sign-in / choose-name card usable even when the squads could not be read */
+    $('predict-main').classList.add('squads-failed');sh('predict-main');
   }
 }
 
@@ -3060,60 +3097,60 @@ function teamColorScheme(team){
 let _squadRoleCache=null;
 async function ensureSquadRoleData(){
   if(_squadRoleCache)return _squadRoleCache;
-  const rows=await fetchSheetByGidDirect(CONFIG.BILATERAL_GID);
-  const teamA=(rows[0]||[])[1]||'Team A';
-  const teamB=(rows[0]||[])[4]||'Team B';
-  const squadA=rows.slice(1,30).map(r=>(r[1]||'').trim()).filter(Boolean);
-  const squadB=rows.slice(1,30).map(r=>(r[4]||'').trim()).filter(Boolean);
+  const rows=await fetchBilateralRows();
+  const row1=rows[0]||[];
+  const teamA=(row1[1]||'').trim()||'Team A';
+  const teamB=(row1[4]||'').trim()||'Team B';
+  const squadA=rows.slice(1,40).map(r=>(r[1]||'').trim()).filter(Boolean);
+  const squadB=rows.slice(1,40).map(r=>(r[4]||'').trim()).filter(Boolean);
   const roleMap={};
-  /* Short display names — col A (idx 0) is Team A's short name for the
-     full name in col B; col D (idx 3) is Team B's short name for col E
-     (e.g. "S Gill" for "Shubman Gill"). Keyed by the FULL name, since
-     that's what everything else (squadA/B, roleMap, predictions,
-     captain/vc) is keyed by — this is purely a display-label lookup. */
+  /* Short display names — col A is Team A's short name for the full name in col B; col D is Team B's
+     for col E (e.g. "RG Sharma" for "Rohit Sharma"). DISPLAY ONLY — the FULL name (B/E) is the key used
+     for picks and points, so it must be spelled exactly as the live scorecard spells it. */
   const shortNameMap={};
-  rows.slice(1,30).forEach(r=>{
+  rows.slice(1,40).forEach(r=>{
     const nA=(r[1]||'').trim(),rA=(r[2]||'').trim(),sA=(r[0]||'').trim();
     const nB=(r[4]||'').trim(),rB=(r[5]||'').trim(),sB=(r[3]||'').trim();
     if(nA){roleMap[nA]=rA;if(sA)shortNameMap[nA]=sA;}
     if(nB){roleMap[nB]=rB;if(sB)shortNameMap[nB]=sB;}
   });
-  /* Photo URLs — separate flat lookup table, NOT tied to team row
-     position: col I (idx 8) = player full name, col J (idx 9) = photo
-     URL, starting row 2. One shared list for both squads; add rows in
-     any order. J1 (row 1 of the same column) holds one shared DEFAULT
-     photo URL used for any player missing from this list. A player with
-     no photo at all (neither their own nor J1) just shows no image —
-     no circle, no icon — matching Dream11's own style. */
-  const defaultPhotoUrl=((rows[0]||[])[9]||'').trim();
+  /* Player photos — a flat list, any order, all teams. NEW layout: K = full name, L = photo link
+     (H short · I team · J role · K full name · L photo), default photo in L1.
+     OLD layout: I = full name, J = photo link, default in J1. Detected automatically. */
+  const isUrl=v=>/^(https?:|data:)/i.test((v||'').trim());
+  const newPlayerTable=rows.slice(1,600).some(r=>(r[10]||'').trim()&&isUrl(r[11]));
+  const nameCol=newPlayerTable?10:8, urlCol=newPlayerTable?11:9;
+  const defaultPhotoUrl=((row1[urlCol]||'')).trim();
   const photoMap={};
-  rows.slice(1,100).forEach(r=>{
-    const nm=(r[8]||'').trim(), url=(r[9]||'').trim();
+  rows.slice(1,600).forEach(r=>{
+    const nm=(r[nameCol]||'').trim(), url=(r[urlCol]||'').trim();
     if(nm&&url)photoMap[nm]=url;
   });
-  /* Team flags/logos — another flat lookup table: col L (idx 11) = team
-     name, col M (idx 12) = flag/logo URL. Looked up by loose match (exact,
-     then substring either direction) against whatever team label a given
-     screen has on hand (Bilateral's own "India"/"Afghanistan" full names
-     here, but the live Scorecard sheet uses short codes like "IND"/"AFG" —
-     see lookupTeamLogo()), so either form resolves to the same flag. */
-  const teamLogoMap={}, teamColorMap={};
-  rows.slice(1,40).forEach(r=>{
-    const tn=(r[11]||'').trim(), m=(r[12]||'').trim(), n=(r[13]||'').trim();
-    if(!tn)return;
-    if(/^(https?:|data:|\/)/i.test(m)){ if(m)teamLogoMap[tn]=m; }          /* old layout: M = logo link */
-    else{ const c=normColor(m); if(c)teamColorMap[tn]=c; if(n)teamLogoMap[tn]=n; }   /* new layout: M = colour, N = logo link */
-  });
-  const deadlineStr=(rows[0]||[])[7]||'';
-  /* Max players allowed from one side — normally 10 (leaves at least 1
-     required from the opponent out of 11 total), but some promotional/
-     classic formats cap it at 7 instead. Rather than hardcoding that
-     exception, N1 lets you set it per match: leave blank for the normal
-     10-player cap, or put 7 (or any other number) in N1 to override it
-     for a specific match. */
-  const teamCapMaxRaw=parseInt((rows[0]||[])[13],10);
-  const teamCapMax=(Number.isFinite(teamCapMaxRaw)&&teamCapMaxRaw>0)?teamCapMaxRaw:10;
-  _squadRoleCache={teamA,teamB,squadA,squadB,roleMap,photoMap,shortNameMap,defaultPhotoUrl,teamLogoMap,teamColorMap,teamCapMax,deadlineStr};
+  /* Team table. NEW: N = Team Name · O = Colour · P = Logo · Q = Short name (header "Team Name" in N1).
+     OLD: L = name · M = colour or logo link · N = logo link. */
+  const teamLogoMap={}, teamColorMap={}, teamShortMap={};
+  if((row1[13]||'').trim().toLowerCase()==='team name'){
+    rows.slice(1,60).forEach(r=>{
+      const tn=(r[13]||'').trim();if(!tn)return;
+      const c=normColor((r[14]||'').trim()), logo=(r[15]||'').trim(), sh=(r[16]||'').trim();
+      if(c)teamColorMap[tn]=c; if(logo)teamLogoMap[tn]=logo; if(sh)teamShortMap[tn]=sh;
+    });
+  }else{
+    rows.slice(1,40).forEach(r=>{
+      const tn=(r[11]||'').trim(), m=(r[12]||'').trim(), n=(r[13]||'').trim();
+      if(!tn)return;
+      if(/^(https?:|data:|\/)/i.test(m)){ if(m)teamLogoMap[tn]=m; }
+      else{ const c=normColor(m); if(c)teamColorMap[tn]=c; if(n)teamLogoMap[tn]=n; }
+    });
+  }
+  /* Deadline: H1 (Apps Script writes it there). If H1 is empty, use the cell next to a "Match Time" label. */
+  const labelled=re=>{for(let c=0;c<row1.length-1;c++){if(re.test((row1[c]||'').trim()))return (row1[c+1]||'').trim();}return '';};
+  const deadlineStr=(row1[7]||'').trim()||labelled(/^match\s*time/i);
+  /* Max players from one side: put the number next to a "Team Cap" label anywhere in row 1
+     (old sheets: N1 numeric). Blank = 10. */
+  const capRaw=parseInt(labelled(/^team\s*cap/i)||row1[13],10);
+  const teamCapMax=(Number.isFinite(capRaw)&&capRaw>0)?capRaw:10;
+  _squadRoleCache={teamA,teamB,squadA,squadB,roleMap,photoMap,shortNameMap,defaultPhotoUrl,teamLogoMap,teamColorMap,teamShortMap,teamCapMax,deadlineStr};
   return _squadRoleCache;
 }
 
@@ -3135,6 +3172,20 @@ function lookupTeamAttr(label,mapName){
     return kLower===cLower||kLower.includes(cLower)||cLower.includes(kLower)||(k.includes(' ')&&ini(k)===cLower);
   });
   return key?map[key]:'';
+}
+/* Short team name for tight spaces ("Royal Challengers Bengaluru" → "RCB"): Bilateral team table column Q first,
+   then the standard IPL/WPL codes, then initials for long names. */
+const KNOWN_TEAM_SHORT={'chennai super kings':'CSK','delhi capitals':'DC','gujarat titans':'GT','kolkata knight riders':'KKR','lucknow super giants':'LSG','mumbai indians':'MI','punjab kings':'PBKS','rajasthan royals':'RR','royal challengers bengaluru':'RCB','royal challengers bangalore':'RCB','sunrisers hyderabad':'SRH','gujarat giants':'GG','up warriorz':'UPW','uttar pradesh warriorz':'UPW'};
+function teamShort(label){
+  const t=(label||'').trim();if(!t)return'';
+  const viaSheet=lookupTeamAttr(t,'teamShortMap');if(viaSheet)return viaSheet;
+  if(t.length<=5&&t===t.toUpperCase())return t;
+  const known=KNOWN_TEAM_SHORT[t.toLowerCase()];if(known)return known;
+  if(t.length>12){const ini=t.split(/\s+/).map(w=>w[0]).join('').toUpperCase();if(ini.length>=2)return ini.slice(0,4);}
+  return t;
+}
+function teamLinkShort(name){
+  return name?`<a href="https://www.sportskeeda.com/team/${toSlug(name)}" target="_blank" title="${esc(name)}" style="color:inherit;text-decoration:none">${esc(teamShort(name))}</a>`:'';
 }
 function lookupTeamLogo(label){return lookupTeamAttr(label,'teamLogoMap');}
 function teamColorOf(label){return lookupTeamAttr(label,'teamColorMap');}
@@ -3479,7 +3530,7 @@ function authRender(msg){
 }
 function chipClick(){
   if(!Auth.user){switchTab('predict');authSignIn();}
-  else if(!Auth.registered){switchTab('predict');}
+  else if(!Auth.registered){switchTab('predict');setTimeout(()=>{const c=$('pf-account-card');if(c)c.scrollIntoView({behavior:'smooth',block:'center'});},500);}
   else openTokens();
 }
 async function authSignIn(){
@@ -4096,6 +4147,56 @@ function exitLeave(){
   history.go(-2);                                            // past the base entry and our trap
   setTimeout(()=>{_exiting=false;try{window.close();}catch(e){}},400);   // installed app with no earlier page: close it if the browser allows
 }
+
+
+/* ═══════════ DIAGNOSE: tells you exactly which part of the setup is wrong ═══════════ */
+async function runDiagnostics(){
+  $('pastOverlay').classList.add('open');document.body.style.overflow='hidden';
+  pastSetHeader('Diagnose',false);
+  const body=$('past-body');body.innerHTML='<div class="past-status"><div class="spin"></div>Checking your setup…</div>';
+  const L=[];const add=(ok,title,detail)=>L.push({ok,title,detail:detail||''});
+  const tryDo=async(fn)=>{try{return {v:await fn()};}catch(e){return {e:e.message||String(e)};}};
+  add(/^[A-Za-z0-9_-]{25,}$/.test(CONFIG.SHEET_ID),'SHEET_ID','Must be only the long id between /d/ and /edit in the sheet link, not the whole link.');
+  add(/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(CONFIG.APPS_SCRIPT_URL),'APPS_SCRIPT_URL','Must end with /exec (Deploy → Web app).');
+  const fb=CONFIG.FIREBASE||{};add(!!(fb.apiKey&&fb.authDomain&&fb.projectId&&fb.appId),'Firebase keys in CONFIG','apiKey, authDomain, projectId and appId must all be filled.');
+  let r=await tryDo(async()=>{const x=await fetchTO(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv`);if(!x.ok)throw new Error('HTTP '+x.status);const t=await x.text();if(t.startsWith('<!'))throw new Error('not shared');return parseCSV(t);});
+  if(r.e)add(false,'Sheet is readable',r.e+' — share it: Share → General access → Anyone with the link → Viewer.');
+  else{const pr=r.v;const a45=((pr[44]||[])[0]||'').trim();
+    add(true,'First tab read ('+pr.length+' rows)','The page reads predictions from the FIRST (leftmost) tab. Row 1 starts with: "'+((pr[0]||[])[0]||'')+'", "'+((pr[0]||[])[1]||'')+'".');
+    add(/scorecard\s*(t20|odi|test)/i.test(a45),'First tab cell A45 says which scorecard to use','Found: "'+a45+'". It must be "Scorecard T20", "Scorecard ODI" or "Scorecard Test" — otherwise the first tab is probably NOT Prediction LO.');
+    if(/scorecard/i.test(a45)){
+      const sr=await tryDo(async()=>{const x=await fetchTO(`${BASE}&sheet=${encodeURIComponent(a45)}`);if(!x.ok)throw new Error('HTTP '+x.status);const t=await x.text();if(t.startsWith('<!'))throw new Error('tab not found');return t.length;});
+      add(!sr.e,'Tab "'+a45+'" exists',sr.e||'');}}
+  const bg=await tryDo(()=>fetchSheetByGidDirect(CONFIG.BILATERAL_GID));
+  const bn=await tryDo(()=>fetchSheetByNameRaw('Bilateral'));
+  add(!bg.e,'Bilateral tab number ('+CONFIG.BILATERAL_GID+')',bg.e?('Not found: '+bg.e+'. '+(bn.e?'':'The page is using the tab NAME instead, so this still works — but set the right number anyway (open the Bilateral tab, copy the number after gid= from the address bar).')):'');
+  add(!bn.e,'Bilateral tab named "Bilateral"',bn.e||'');
+  if(bg.e&&bn.e)add(false,'Squads cannot be read','Neither the tab number nor the tab name worked. Rename the tab exactly "Bilateral" and share the sheet.');
+  const sq=await tryDo(()=>ensureSquadRoleData());
+  if(sq.e)add(false,'Squads parsed',sq.e);
+  else{const q=sq.v;
+    add(q.squadA.length>=11&&q.squadB.length>=11,'Squads: '+q.teamA+' '+q.squadA.length+' players · '+q.teamB+' '+q.squadB.length+' players','Columns B and E (full names) from row 2. Need at least 11 each.');
+    add(!!parseDeadlineStr(q.deadlineStr),'Deadline (H1): "'+q.deadlineStr+'"','Must look like 2027-04-02T19:30:00+05:30 (text).');
+    add(Object.keys(q.photoMap).length>0,'Player photos found: '+Object.keys(q.photoMap).length,'Full name in K, photo link in L (default photo in L1).');
+    add(Object.keys(q.teamColorMap).length>0,'Team colours found: '+Object.keys(q.teamColorMap).length,'Team table N:Q — name, colour, logo, short name.');
+    const missing=[...q.squadA,...q.squadB].filter(n=>!q.photoMap[n]);
+    if(Object.keys(q.photoMap).length&&missing.length)add(false,missing.length+' squad players have no photo',missing.slice(0,6).join(', ')+(missing.length>6?'…':'')+' — the FULL name in the squad (B/E) must match the photo table (K) exactly.');}
+  const lb=await tryDo(()=>fetchLeaderboardRows());
+  add(!lb.e,'Leaderboard tab',lb.e||(lb.v.length+' rows'));
+  const ping=await tryDo(async()=>{const x=await fetchTO(CONFIG.APPS_SCRIPT_URL+'?action=ping',15000);const t=await x.text();return JSON.parse(t);});
+  if(ping.e)add(false,'Apps Script web app reachable',ping.e+' — deploy it as a web app (Execute as: Me, Access: Anyone) and paste the /exec URL.');
+  else{const p=ping.v;
+    add(p.ok&&p.version,'Apps Script web app reachable'+(p.version?' (Code.gs '+p.version+')':''),p.version?'':'It answered, but it is the OLD Code.gs — paste the new one and Deploy → Manage deployments → New version.');
+    if(p.version){
+      add(p.apiKeySet,'Code.gs: Firebase API key is set',p.apiKeySet?'':'Replace PASTE_YOUR_FIREBASE_WEB_API_KEY in Code.gs with the apiKey from Firebase.');
+      if(p.apiKeySet)add(p.apiKeyValid!==false,'Code.gs: Firebase API key is accepted by Google',p.apiKeyValid===false?'Google rejected the key — copy it again from Firebase → Project settings → General → Web API Key.':'');
+      add(!!p.firstTab,'Code.gs: first tab is "'+(p.firstTab||'?')+'"','Must be Prediction LO.');
+      add(!!p.bilateral,'Code.gs finds the Bilateral tab',p.bilateral?'':'Name the tab "Bilateral" or set CMX_BILATERAL_GID.');}}
+  body.innerHTML='<div class="past-ai">'+(L.every(x=>x.ok)?'✅ Everything checks out':'❌ '+L.filter(x=>!x.ok).length+' problem(s) found — fix the red lines top to bottom')+'</div>'+
+    L.map(x=>`<div class="past-kv" style="align-items:flex-start;background:#fff;border:1px solid #ece8e2;border-radius:10px;padding:8px 10px;margin-bottom:6px;display:block"><div style="font-weight:700;color:${x.ok?'#2e7d32':'#c62828'}">${x.ok?'✓':'✗'} ${esc(x.title)}</div>${(!x.ok&&x.detail)?`<div style="font-size:.76rem;color:#666;margin-top:3px;word-break:break-word">${esc(x.detail)}</div>`:''}</div>`).join('')+
+    '<button class="rbtn" style="margin-top:8px" onclick="runDiagnostics()">Run again</button>';
+}
+if(/[?&]debug=1/.test(location.search))setTimeout(runDiagnostics,1500);
 
 /* ── Splash screen ── shown for a minimum of ~2.5s, but held longer if
    the initial Scorecard data is still loading past that point. */
