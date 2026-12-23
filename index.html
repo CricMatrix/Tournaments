@@ -677,17 +677,22 @@ body.theme-navy .hero-card{box-shadow:0 10px 24px -8px rgba(0,0,0,.6);}
 .bn-center-circle img{width:64px;height:64px;border-radius:0;object-fit:contain;}
 .bn-center.active .bn-center-circle{filter:drop-shadow(0 0 7px rgba(0,150,255,.95)) drop-shadow(0 4px 8px rgba(0,0,0,.35));}
 /* ── Team colours (from Bilateral column M) ── */
-.hero-card.team-colors .hero-scores{background:linear-gradient(90deg,var(--t1) 0 50%,var(--t2) 50% 100%);gap:10px;}
-/* second colour stays inside the middle gap and the bottom strip, so it never sits behind a name or score */
-.hero-card.team-colors .hero-scores::before{content:'';position:absolute;top:0;bottom:0;left:50%;width:44px;margin-left:-22px;background:linear-gradient(113deg,var(--t1b) 0 49%,#fff 49% 51%,var(--t2b) 51% 100%);clip-path:polygon(36% 0,100% 0,64% 100%,0 100%);pointer-events:none;}
-.hero-card.team-colors .hero-scores::after{content:'';position:absolute;left:0;right:0;bottom:0;height:7px;background:linear-gradient(90deg,var(--t1b) 0 50%,var(--t2b) 50% 100%);}
-.hero-card .hero-team{flex:1 1 0;min-width:0;position:relative;z-index:1;}
+.hero-card.team-colors .hero-scores{background:#0a1a5c;gap:8px;padding:2px 8px 10px;align-items:stretch;}
+.hero-card .hero-team{flex:1 1 0;min-width:0;}
 .hero-card .hero-team-text{max-width:100%;}
-.hero-card .hero-vs{position:relative;z-index:2;}
-.hero-card .hero-team .sc-line2{font-size:clamp(1.35rem,7vw,1.8rem);}
-.hero-card.team-colors .hero-team .nm{font-size:.68rem;font-weight:700;-webkit-line-clamp:3;}
-.hero-card.team-colors .hero-team .sc-line1{opacity:1;}
-.hero-card.team-colors .hero-vs{background:rgba(0,0,0,.45);color:#fff;}
+.hero-card.team-colors .hero-team{position:relative;overflow:hidden;isolation:isolate;justify-content:flex-end;border-radius:22px 22px 8px 8px;padding:10px 16px 38px;background-color:var(--pbg);}
+.hero-card.team-colors .hero-team.light-text{background-image:linear-gradient(155deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.3));}
+.hero-swoosh{display:none;position:absolute;left:0;bottom:0;width:100%;height:34px;z-index:-1;pointer-events:none;}
+.hero-card.team-colors .hero-swoosh{display:block;}
+.hero-team:last-child .hero-swoosh{transform:scaleX(-1);}
+.hero-card.team-colors .hero-vs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;width:38px;height:42px;border-radius:0;background:#fff;color:#fff;font-size:1rem;isolation:isolate;clip-path:polygon(0 8%,26% 14%,50% 0,74% 14%,100% 8%,90% 72%,50% 100%,10% 72%);}
+.hero-card.team-colors .hero-vs::before{content:'';position:absolute;inset:2px;background:#101c4f;clip-path:polygon(0 8%,26% 14%,50% 0,74% 14%,100% 8%,90% 72%,50% 100%,10% 72%);z-index:-1;}
+.hero-card .hero-team .sc-line2{font-size:clamp(1.5rem,8vw,2.1rem);}
+.hero-card .hero-team .nm{font-family:'Oswald',sans-serif;font-weight:700;-webkit-line-clamp:3;margin-bottom:0;line-height:1.15;}
+.hero-card .hero-team .nm.len-s{font-size:1.15rem;}
+.hero-card .hero-team .nm.len-m{font-size:.85rem;}
+.hero-card .hero-team .nm.len-l{font-size:.72rem;letter-spacing:0;}
+.hero-card .hero-team .nm.len-xl{font-size:.62rem;letter-spacing:0;}
 .hero-team{flex-direction:column;gap:3px;}
 .hero-flag-wrap{order:-1;width:50px;height:50px;border-radius:0;overflow:visible;background:none;}
 .hero-flag-wrap img{object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35));}
@@ -3319,6 +3324,12 @@ function readableOn(c){
 }
 function applyHeroColors(t1,t2){
   const card=document.querySelector('.hero-card');if(!card)return;
+  /* longer team names get a smaller font */
+  card.querySelectorAll('.hero-team .nm').forEach(n=>{
+    const len=n.textContent.trim().length;
+    n.classList.remove('len-s','len-m','len-l','len-xl');
+    n.classList.add(len<=5?'len-s':len<=12?'len-m':len<=22?'len-l':'len-xl');
+  });
   const c1=teamColorOf(t1),c2=teamColorOf(t2);
   if(!c1&&!c2){card.classList.remove('team-colors');return;}
   const f1=c1||'#c62828',f2=c2||'#0d2268';
@@ -3327,6 +3338,15 @@ function applyHeroColors(t1,t2){
   const els=card.querySelectorAll('.hero-scores .hero-team');
   if(els[0])els[0].style.setProperty('--hfg',readableOn(f1));
   if(els[1])els[1].style.setProperty('--hfg',readableOn(f2));
+  card.querySelectorAll('.hero-scores .hero-team').forEach((el,i)=>{
+    const bg=i?f2:f1, second=(i?teamColor2Of(t2):teamColor2Of(t1))||'#ffffff';
+    el.style.setProperty('--pbg',bg);el.style.setProperty('--psec',second);
+    el.classList.toggle('light-text',readableOn(bg)==='#fff');
+    if(!el.querySelector('.hero-swoosh'))el.insertAdjacentHTML('beforeend',
+      '<svg class="hero-swoosh" viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true">'+
+      '<path d="M0 0C22 24 58 30 100 28V34H0Z" fill="#fff" opacity=".75"/>'+
+      '<path d="M0 8C24 28 58 33 100 31V34H0Z" style="fill:var(--psec)"/></svg>');
+  });
   card.classList.add('team-colors');
 }
 
