@@ -218,9 +218,6 @@ body{font-family:'Barlow',sans-serif;background:#f5f5f5;color:#212121;min-height
 .mi-card.wide{grid-column:1/-1;}
 .mi-card-lbl{font-family:'Oswald',sans-serif;font-size:.64rem;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:#8a8580;white-space:nowrap;}
 .mi-card-val{font-family:'Inter',sans-serif;font-size:.78rem;font-weight:600;color:#212121;text-align:left;line-height:1.35;word-break:break-word;}
-.ai-pred-box{background:#fff;border:1px solid #ece8e2;border-radius:14px;padding:14px 16px;margin-top:4px;font-family:'Inter',sans-serif;font-size:.82rem;line-height:1.7;color:#333;}
-.ai-pred-box b{color:#7a0000;font-weight:700;}
-.ai-pred-box hr{border:none;border-top:1px dashed #ece8e2;margin:10px 0;}
 .live-box{background:#fff;border:1px solid #f0d9d9;border-radius:14px;overflow:hidden;margin:0 0 14px;box-shadow:0 1px 4px rgba(0,0,0,.04);}
 .live-title{background:#fdecea;border-bottom:1px solid #f0d9d9;padding:6px 14px;font-family:'Oswald',sans-serif;font-size:.64rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#7a0000;display:flex;align-items:center;gap:6px;}
 .live-dot{width:6px;height:6px;border-radius:50%;background:#c62828;animation:pulse 1.2s ease-in-out infinite;flex-shrink:0}
@@ -764,6 +761,19 @@ input,select,textarea{font-size:16px!important;}          /* iOS zooms the page 
 .pts-stats1 span{background:rgba(20,30,80,.05);border-radius:10px;padding:5px 4px;text-align:center;text-transform:uppercase;font-size:.62rem;letter-spacing:.08em;}
 .pts-stats1 b{display:block;font-family:'Oswald',sans-serif;font-size:.95rem;letter-spacing:0;}
 .pts-stats2:not(:has(.pchip)){display:none;}
+/* ── AI hints (deliberately tiny) ── */
+.ai-hint{float:right;font-size:.6rem;font-weight:600;color:#8a8fa8;letter-spacing:.02em;text-transform:none;}
+.ai-tag{display:inline-block;margin-left:4px;font-size:.52rem;font-weight:700;color:#5b6080;border:1px solid #c9cde0;border-radius:4px;padding:0 3px;line-height:1.35;vertical-align:middle;background:#fff;}
+.ai-extra{margin-top:6px;font-size:.66rem;color:#8a8fa8;}
+/* ── Recent matches under each player ── */
+.rf{background:#f4f5f9;border-radius:0 0 10px 10px;padding:4px 3px 5px;margin-bottom:4px;}
+.rf-t{font-size:.54rem;color:#7a7f96;margin:0 2px 3px;text-transform:uppercase;letter-spacing:.06em;}
+.rf-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;}
+.rf-m{text-align:center;min-width:0;}
+.rf-p{position:relative;background:#fff;border:1px solid #e3e5ee;border-radius:5px;font-size:.64rem;font-weight:700;color:#1b2147;padding:3px 0 4px;}
+.rf-p .sh11{position:absolute;right:-3px;bottom:-6px;width:11px;height:12px;}
+.rf-o{font-size:.5rem;color:#8a8fa8;margin-top:6px;overflow:hidden;white-space:nowrap;}
+.rg-photo-outer>.sh11{position:absolute;right:-3px;bottom:-1px;width:19px;height:21px;z-index:6;}
 </style>
 </head>
 <body>
@@ -883,12 +893,6 @@ input,select,textarea{font-size:16px!important;}          /* iOS zooms the page 
         <div class="sh" style="margin-top:14px"><span class="sh-t">Match Info</span></div>
         <div class="match-info-grid" id="match-info-grid"></div>
       </div>
-      <!-- AI Match Prediction — from the sheet's own AI formula in
-           AD36:AM36, only shown when that range actually has content -->
-      <div class="ai-pred-section" id="ai-pred-section" style="display:none">
-        <div class="sh" style="margin-top:14px"><span class="sh-t">🤖 AI Match Prediction</span></div>
-        <div class="ai-pred-box" id="ai-pred-box"></div>
-      </div>
     </div>
     <div id="sc-err" class="status" style="display:none">
       <h3>⚠️ Could not load</h3><p id="sc-err-p">Make sure sheet is public.</p>
@@ -968,7 +972,7 @@ input,select,textarea{font-size:16px!important;}          /* iOS zooms the page 
 
       <!-- Step 2: Winner -->
       <div class="predict-card">
-        <label class="predict-lbl">Predicted Winner</label>
+        <label class="predict-lbl" id="pf-winner-lbl">Predicted Winner</label>
         <div class="predict-winner-row" id="pf-winner-row"></div>
       </div>
 
@@ -1020,6 +1024,7 @@ input,select,textarea{font-size:16px!important;}          /* iOS zooms the page 
         <label class="predict-lbl">Extraordinary Prediction</label>
         <select id="pf-extra-q" class="predict-input" style="margin-bottom:10px;" onchange="renderExtraAnswerInput()"></select>
         <div id="pf-extra-answer-wrap"></div>
+        <div id="pf-extra-ai" class="ai-extra" style="display:none"></div>
         <input type="hidden" id="pf-extra"/>
       </div>
 
@@ -1410,11 +1415,19 @@ async function loadScorecardTab(){
   }
 }
 
+/* The 11 highest scorers of the current match (ties for 11th all count) */
+let _best11=[];
+function best11Names(sc){
+  const rows=sc.slice(1,35).map(r=>[(r[0]||'').trim(),n0(r[1])]).filter(r=>looksLikePlayerName(r[0])&&!/^player.?name$/i.test(r[0]));
+  const mark=best11Mark(rows.map(r=>r[1]));
+  return rows.filter(r=>r[1]>=mark).map(r=>r[0]);
+}
 async function loadPredictionsTab(){
   sh('pred-ld');hd('pred-main');hd('pred-err');
   try{
     const pred=await ensurePredData();
     try{ await ensureSquadRoleData(); }catch(e){ console.warn('Squad/role data unavailable for Predictions tab:',e.message); }
+    try{ _best11=best11Names(await ensurePtsData()); }catch(e){ _best11=[]; console.warn('Best 11 not available:',e.message); }
     renderPredictions(pred.slice(1,21).filter(r=>r.some(c=>c)),pred);
     hd('pred-ld');sh('pred-main');hd('pred-err');
   }catch(e){
@@ -1498,7 +1511,6 @@ function renderScorecard(pred,sc){
     hd('live-box');
     hd('sc-full-block');
     renderMatchInfo(sc);
-    renderAIPrediction(sc);
     hd('sc-ld');sh('sc-main');hd('sc-err');
     return;
   }
@@ -1557,7 +1569,6 @@ function renderScorecard(pred,sc){
   buildBowlTable('inn2-bowl',rng(sc,1,11,60,66));
   buildLive(rng(sc,35,41,2,7));
   renderMatchInfo(sc);
-  renderAIPrediction(sc);
 
   /* 3rd/4th innings tables only apply to Test matches (visibility of their
      tabs is already handled above by innLabels/visibleCount) */
@@ -1755,44 +1766,6 @@ function renderMatchInfo(sc){
   section.style.display='';
 }
 
-/* ════════════════════════════════════════════
-   AI MATCH PREDICTION — Scorecard K1
-   K=col10, row1=sc[0]. The sheet's own AI formula writes the report as a
-   single clean text value here (no markdown markers). Line breaks (\n) and
-   "-----" section-divider tokens, if present, are still rendered nicely.
-   Shown only when this actually has content — otherwise hidden entirely,
-   never an empty box. */
-function renderAIPrediction(sc){
-  const section=$('ai-pred-section');
-  const box=$('ai-pred-box');
-  if(!section||!box)return;
-
-  /* AI report now lives in a single cell — K1 (col K = idx 10, row 1 =
-     sc[0]) — moved here for easy, unambiguous detection instead of
-     scanning across multiple rows/columns for it. */
-  const raw=((sc[0]||[])[10]||'').toString().trim();
-  if(!raw){section.style.display='none';box.innerHTML='';return;}
-
-  /* \< is a markdown-style escape for a literal "<" (so "\<= 120" isn't
-     mistaken for the start of an HTML tag by anything upstream) — unescape
-     it BEFORE html-escaping, so it ends up as a plain "<" on the page
-     rather than a stray backslash. Kept even though the text is now plain
-     (no ** markers) in case that escape style is still used for <= etc. */
-  const unescaped=raw.replace(/\\</g,'<');
-  const safe=esc(unescaped);
-  const html=safe
-    .split(/-{3,}/)                              /* "-----" = section divider, if used */
-    .map(block=>block
-      .replace(/\n/g,'<br>')                      /* line breaks within a section */
-      .trim())
-    .filter(Boolean)
-    .join('<hr>');
-
-  if(!html){section.style.display='none';box.innerHTML='';return;}
-  box.innerHTML=html;
-  section.style.display='';
-}
-
 function buildLive(data){
   const box=$('live-box'),tbl=$('live-tbl');
   tbl.innerHTML='';
@@ -1947,6 +1920,7 @@ function buildPredCard(e,displayRank,isWinner,idx){
         <div class="field-section sec-players">
           ${roleGroupedPlayersHtml([...players.map(p=>p.val),capVal,vcVal],capVal,vcVal,{
             clickable:true,
+            best11:_best11,
             ptsByPlayer:(()=>{
               const m={};
               players.forEach(p=>{ if(p.val) m[p.val]=p.pts; });
@@ -2775,6 +2749,7 @@ function combinedPlayerOptionsHtml(){
 }
 
 function renderExtraAnswerInput(){
+  showAiExtra();
   const cat=extraCategoryForCurrentSelection();
   const wrap=$('pf-extra-answer-wrap');
   if(!wrap)return;
@@ -2845,6 +2820,75 @@ function populateExtraPredDropdown(){
 let predictState={teamA:'',teamB:'',squadA:[],squadB:[],roleMap:{},photoMap:{},shortNameMap:{},defaultPhotoUrl:'',teamCapMax:10,winner:'',selectedPlayers:[],captain:'',vc:''};
 
 let _predictTimerInterval=null;
+
+/* The AI's entry for this match (null until the AI has submitted) */
+function readAiPick(rows){
+  const r=rows.slice(1,25).find(x=>isAiName(x[1]));
+  if(!r)return null;
+  const c=i=>(r[i]||'').trim();
+  const squad=[...predictState.squadA,...predictState.squadB];
+  const who=n=>n?(resolvePlayerName(n,squad)||n):'';
+  return {winner:c(2),inn:[c(3),c(4),c(5),c(6)],players:new Set([7,8,9,10,11,12,13,14,15,16,17].map(i=>who(c(i))).filter(Boolean)),extraQ:c(18),extraA:c(19)};
+}
+const aiTag=player=>predictState.ai&&predictState.ai.players.has(player)?'<span class="ai-tag">AI</span>':'';
+/* Tiny "AI = …" notes beside the winner and score labels, and under the extraordinary answer */
+function showAiHints(){
+  const ai=predictState.ai;
+  document.querySelectorAll('#tab-predict .ai-hint').forEach(e=>e.remove());
+  const add=(id,text)=>{const el=$(id);if(el&&text){const s=document.createElement('span');s.className='ai-hint';s.textContent=text;el.appendChild(s);}};
+  if(ai){
+    add('pf-winner-lbl',ai.winner?'AI = '+teamShort(ai.winner):'');
+    [1,2,3,4].forEach(n=>add('pf-inn'+n+'-lbl',ai.inn[n-1]?'AI: '+ai.inn[n-1]:''));
+  }
+  showAiExtra();
+}
+function showAiExtra(){
+  const box=$('pf-extra-ai'),ai=predictState.ai;if(!box)return;
+  if(!ai||!ai.extraA){box.style.display='none';return;}
+  const sel=$('pf-extra-q');
+  box.textContent='AI: '+(sel&&sel.value===ai.extraQ?'':ai.extraQ+' → ')+ai.extraA;
+  box.style.display='';
+}
+
+/* Last five archived matches of each player, from "History" + "History Players" */
+let _recent=null;
+async function loadRecentForm(){
+  try{
+    const [hist,pl]=await Promise.all([fetchStrictSheet('History'),fetchStrictSheet('History Players')]);
+    const players=parsePastPlayers(pl);
+    _recent={matches:(parsePastHistory(hist)||[]).reverse(),players,cache:{}};   // newest first
+    if($('pf-squad-list'))renderPredictSquadList();
+  }catch(e){console.warn('Recent form not available:',e.message);}
+}
+/* Points a player needs to be in the best 11 of a match (only scores above 0 count) */
+function best11Mark(points){
+  const p=points.filter(v=>v>0).sort((a,b)=>b-a);
+  return p.length?p[Math.min(11,p.length)-1]:Infinity;
+}
+const shield11=()=>'<svg class="sh11" viewBox="0 0 20 22" aria-label="Best 11"><path d="M1 3L10 1l9 2v9c0 5-4 8-9 9-5-1-9-4-9-9z" fill="#ffd21f" stroke="#b98900" stroke-width="1"/><text x="10" y="15" text-anchor="middle" font-size="10" font-weight="800" font-family="Arial,sans-serif" fill="#111">11</text></svg>';
+function recentFormHtml(player,team){
+  if(!_recent)return'';
+  let list=_recent.cache[player];
+  if(!list){
+    list=[];
+    for(const m of _recent.matches){
+      const rows=_recent.players[m.key]||[];
+      const key=resolvePlayerName(player,rows.map(r=>r.name));
+      if(!key)continue;
+      const row=rows.find(r=>r.name===key);
+      list.push({m,pts:row.pts,best:row.pts>=best11Mark(rows.map(r=>r.pts))});
+      if(list.length===5)break;
+    }
+    _recent.cache[player]=list;
+  }
+  if(!list.length)return'';
+  const mine=teamShort(team);
+  return `<div class="rf"><div class="rf-t">Recent matches</div><div class="rf-row">${list.map(x=>{
+    const a=teamShort(x.m.teamA||''),b=teamShort(x.m.teamB||'');
+    const opp=a===mine?b:b===mine?a:'–';
+    return `<div class="rf-m"><div class="rf-p">${fmt(x.pts)}${x.best?shield11():''}</div><div class="rf-o">${esc(opp)}</div></div>`;
+  }).join('')}</div></div>`;
+}
 
 /* Direct CSV export by gid — does NOT skip row 1 (unlike gviz/tq) */
 async function fetchSheetByGidDirect(gid){
@@ -2934,6 +2978,8 @@ async function loadPredictTab(){
       return;
     }
 
+    predictState.ai=readAiPick(predRows);
+
     /* Detect match format first — the extraordinary-prediction dropdown
        and the innings-score field count both depend on it */
     await ensurePredData();
@@ -2956,6 +3002,8 @@ async function loadPredictTab(){
     if($('pf-inn3-lbl'))$('pf-inn3-lbl').textContent=innLabel(3);
     if($('pf-inn4-lbl'))$('pf-inn4-lbl').textContent=innLabel(4);
 
+    showAiHints();
+    loadRecentForm();
     hd('predict-ld');sh('predict-main');hd('predict-err');
     _predictFormReady=true;_myPredLoaded=false;authAfterPredictLoad();
 
@@ -3078,11 +3126,12 @@ function renderPredictSquadList(){
         <div class="predict-player-photo">${photoUrl?`<img src="${esc(photoUrl)}" alt="${esc(player)}" loading="lazy" referrerpolicy="no-referrer" onerror="photoFailed(this)">`:''}</div>
         <div class="predict-player-info">
           <div class="predict-player-nm2">${esc(player)}</div>
-          ${subLine?`<div class="predict-player-role-txt">${esc(subLine)}</div>`:''}
+          ${subLine||aiTag(player)?`<div class="predict-player-role-txt">${esc(subLine)}${aiTag(player)}</div>`:''}
         </div>
         <button class="predict-add-btn2${isSelected?' selected':''}" ${disabled?'disabled':''}>${isSelected?'−':'+'}</button>`;
       card.querySelector('button').onclick=()=>togglePlayerSelect(player);
       col.appendChild(card);
+      col.insertAdjacentHTML('beforeend',recentFormHtml(player,teamName));
     });
   });
   list.appendChild(colA);list.appendChild(colB);
@@ -3455,6 +3504,7 @@ function roleGroupedPlayersHtml(allPlayers,capVal,vcVal,opts){
          match — so nothing downstream needs to know about short names. */
       const displayName=(shortNameMap[name]||name);
       const nameEsc=esc(displayName), nameJs=name.replace(/'/g,"\\'");
+      const inBest=(opts.best11||[]).some(b=>b===name||resolvePlayerName(b,allPlayers.filter(Boolean))===name);
       const clickAttrs=clickable?` onclick="openPlayerPopup('${nameJs}')" style="cursor:pointer"`:'';
       let ptsHtml='';
       if(ptsByPlayer){
@@ -3464,7 +3514,7 @@ function roleGroupedPlayersHtml(allPlayers,capVal,vcVal,opts){
       html+=`
         <div class="rg-card"${clickAttrs}>
           <div class="rg-photo-outer">
-            ${badge}
+            ${badge}${inBest?shield11():''}
             ${primaryUrl?`<div class="rg-photo-wrap"><img class="rg-photo" src="${esc(primaryUrl)}" alt="${nameEsc}" loading="lazy" referrerpolicy="no-referrer" onerror="photoFailed(this)"></div>`:''}
           </div>
           <div class="rg-name-plate" style="background:${tc.bg};color:${tc.text};border-color:${tc.bg}">${nameEsc}</div>
@@ -3505,7 +3555,7 @@ function renderPredictCVC(){
         <div class="cvc-row2-nm">${esc(player)}</div>
         <div class="cvc-row2-tags">
           <span class="cvc-team-badge" style="background:${tc.bg};border-color:${tc.bg};color:${tc.text}">${esc(team)}</span>
-          ${role?`<span class="cvc-role-tag">${esc(role)}</span>`:''}
+          ${role?`<span class="cvc-role-tag">${esc(role)}</span>`:''}${aiTag(player)}
         </div>
       </div>
       <div class="cvc-row2-picks">
