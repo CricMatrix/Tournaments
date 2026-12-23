@@ -677,7 +677,16 @@ body.theme-navy .hero-card{box-shadow:0 10px 24px -8px rgba(0,0,0,.6);}
 .bn-center-circle img{width:64px;height:64px;border-radius:0;object-fit:contain;}
 .bn-center.active .bn-center-circle{filter:drop-shadow(0 0 7px rgba(0,150,255,.95)) drop-shadow(0 4px 8px rgba(0,0,0,.35));}
 /* ── Team colours (from Bilateral column M) ── */
-.hero-card.team-colors .hero-scores{background:linear-gradient(113deg,var(--t1) 0 49.7%,var(--t2) 50.3% 100%);}
+.hero-card.team-colors .hero-scores{background:linear-gradient(90deg,var(--t1) 0 50%,var(--t2) 50% 100%);gap:10px;}
+/* second colour stays inside the middle gap and the bottom strip, so it never sits behind a name or score */
+.hero-card.team-colors .hero-scores::before{content:'';position:absolute;top:0;bottom:0;left:50%;width:44px;margin-left:-22px;background:linear-gradient(113deg,var(--t1b) 0 49%,#fff 49% 51%,var(--t2b) 51% 100%);clip-path:polygon(36% 0,100% 0,64% 100%,0 100%);pointer-events:none;}
+.hero-card.team-colors .hero-scores::after{content:'';position:absolute;left:0;right:0;bottom:0;height:7px;background:linear-gradient(90deg,var(--t1b) 0 50%,var(--t2b) 50% 100%);}
+.hero-card .hero-team{flex:1 1 0;min-width:0;position:relative;z-index:1;}
+.hero-card .hero-team-text{max-width:100%;}
+.hero-card .hero-vs{position:relative;z-index:2;}
+.hero-card .hero-team .sc-line2{font-size:clamp(1.35rem,7vw,1.8rem);}
+.hero-card.team-colors .hero-team .nm{font-size:.68rem;font-weight:700;-webkit-line-clamp:3;}
+.hero-card.team-colors .hero-team .sc-line1{opacity:1;}
 .hero-card.team-colors .hero-vs{background:rgba(0,0,0,.45);color:#fff;}
 .hero-team{flex-direction:column;gap:3px;}
 .hero-flag-wrap{order:-1;width:50px;height:50px;border-radius:0;overflow:visible;background:none;}
@@ -710,6 +719,46 @@ input,select,textarea{font-size:16px!important;}          /* iOS zooms the page 
 .exit-stay{background:#c62828;color:#fff;}
 .exit-leave{background:#f0f0f0;color:#444;}
 #predict-main.squads-failed>.predict-card:not(#pf-account-card),#predict-main.squads-failed>.predict-btn-row,#predict-main.squads-failed>#pf-status{display:none!important;}
+/* ── Predict page: team primary colours ── */
+.predict-winner-btn.team{border:2px solid var(--tc);border-left-width:8px;background:color-mix(in srgb,var(--tc) 10%,#fff);color:#222;}
+.predict-winner-btn.team.active{border-color:var(--tc);background:var(--tc);color:var(--tfg);box-shadow:0 5px 14px -5px var(--tc);}
+.predict-team-hdr2{background:var(--tc,#c62828);color:var(--tfg,#fff);border-bottom:0;border-radius:8px;padding:8px 4px;}
+.predict-player-card{border-left:3px solid transparent;}
+.predict-player-card.picked{background:color-mix(in srgb,var(--tc) 16%,#fff);border-left-color:var(--tc);}
+.predict-add-btn2{border-color:var(--tc,#2e7d32);color:#222;}
+.predict-add-btn2.selected{background:var(--tc,#c62828);border-color:var(--tc,#c62828);color:var(--tfg,#fff);}
+.predict-team-count-chip,.predict-team-count-chip.capped{background:var(--tc);color:var(--tfg);}
+.predict-team-count-chip b,.predict-team-count-chip.capped b{color:var(--tfg);}
+.predict-team-count-chip.capped{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--tc);}
+.cvc-row2{border-left:4px solid var(--tc);padding-left:8px;}
+.cvc-row2.picked{background:color-mix(in srgb,var(--tc) 14%,#fff);}
+.cvc-circle.c-circle.active,.cvc-circle.vc-circle.active{background:var(--tc);border-color:var(--tc);color:var(--tfg);box-shadow:0 0 0 2px #fff,0 0 0 4px var(--tc);}
+/* ── Bigger photo in the player points popup ── */
+.pp-header{align-items:center;justify-content:center;}
+.pp-header-total:empty{display:none;}
+.pp-photo-wrap{width:136px;height:164px;border-radius:14px;background:linear-gradient(180deg,#eef0f8,#dfe3f0);}
+.pp-photo-wrap:empty{display:none;}
+.player-popup-name{max-width:170px;white-space:normal;line-height:1.2;}
+.pp-header-total{flex:1;}
+.player-popup{max-height:88vh;max-height:88dvh;overflow-y:auto;}
+/* ── Points page look (same data) ── */
+.pts-list{gap:10px;}
+.pts-row{--tc:#8c96b5;border:1px solid #e6e8f0;border-left:5px solid var(--tc);border-radius:16px;padding:12px;background:linear-gradient(105deg,color-mix(in srgb,var(--tc) 11%,#fff) 0,#fff 55%);box-shadow:0 4px 14px -8px rgba(10,26,92,.35);}
+.pts-row.top1{background:linear-gradient(105deg,#fff3c4 0,#fff 65%);border-color:#f0c446;border-left-color:var(--tc);}
+.pts-row.top2{background:linear-gradient(105deg,#e9edf4 0,#fff 65%);border-color:#c4ccda;border-left-color:var(--tc);}
+.pts-row.top3{background:linear-gradient(105deg,#fbe6d6 0,#fff 65%);border-color:#e2b48f;border-left-color:var(--tc);}
+.pts-rank{width:26px;height:26px;min-width:26px;border-radius:50%;background:#eef0f6;color:#4a5272;display:flex;align-items:center;justify-content:center;font-size:.78rem;}
+.pts-row.top1 .pts-rank{background:#f0b429;color:#3d2a00;}
+.pts-row.top2 .pts-rank{background:#b7c0cf;color:#1f2937;}
+.pts-row.top3 .pts-rank{background:#cd8b5c;color:#fff;}
+.pts-row .pts-photo{width:52px;height:52px;border-color:var(--tc);}
+.pts-nm,.pts-nm a{color:#131a3d;font-size:1rem;}
+.pts-val{background:#0a1a5c;color:#fff;border-radius:12px;padding:4px 10px;min-width:58px;text-align:center;line-height:1.1;}
+.pts-val small{display:block;font-family:'Barlow Condensed',sans-serif;font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;opacity:.7;}
+.pts-stats1{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.pts-stats1 span{background:rgba(20,30,80,.05);border-radius:10px;padding:5px 4px;text-align:center;text-transform:uppercase;font-size:.62rem;letter-spacing:.08em;}
+.pts-stats1 b{display:block;font-family:'Oswald',sans-serif;font-size:.95rem;letter-spacing:0;}
+.pts-stats2:not(:has(.pchip)){display:none;}
 </style>
 </head>
 <body>
@@ -1260,8 +1309,11 @@ const DREAM_SHIELD_SVG=`<svg viewBox="0 0 400 500" width="20" height="25" style=
 function heroScoreHtml(scoreStr){
   if(!scoreStr)return '';
   const parts=scoreStr.split('&').map(s=>s.trim()).filter(Boolean);
-  if(parts.length<=1)return `<div class="sc-line2">${esc(parts[0]||scoreStr)}</div>`;
-  return `<div class="sc-line1">${esc(parts[0])}</div><div class="sc-line2">${esc(parts[parts.length-1])}</div>`;
+  /* overs in brackets go on their own small line so the score always fits its side */
+  const big=t=>{const m=t.match(/^(.*?\S)\s*(\([^)]*\))$/);
+    return m?`<div class="sc-line2">${esc(m[1])}</div><div class="sc-line1">${esc(m[2])}</div>`:`<div class="sc-line2">${esc(t)}</div>`;};
+  if(parts.length<=1)return big(parts[0]||scoreStr);
+  return `<div class="sc-line1">${esc(parts[0])}</div>`+big(parts[parts.length-1]);
 }
 const n0=v=>{const n=parseFloat(v);return isNaN(n)?0:n;};
 const fmt=v=>v%1===0?String(v):v.toFixed(1);
@@ -2161,12 +2213,9 @@ function openPlayerPopup(name){
   /* Photo — same lookup/fallback rule as the roster cards: player's own
      photo (Bilateral col I/J) if set, else the shared default (J1),
      else no image at all (no generic icon, matches the roster cards). */
-  const sq=_squadRoleCache;
-  const photoMap=(sq&&sq.photoMap)||predictState.photoMap||{};
-  const defaultPhotoUrl=((sq&&sq.defaultPhotoUrl)||predictState.defaultPhotoUrl||'').trim();
-  const photoUrl=(photoMap[name]||defaultPhotoUrl||'').trim();
+  const photoUrl=lookupPlayerPhoto(name);
   const photoWrap=$('ppPhotoWrap');
-  photoWrap.innerHTML=photoUrl?`<img src="${esc(photoUrl)}" alt="${esc(name)}" loading="lazy" onerror="this.parentElement.innerHTML=''">`:'';
+  photoWrap.innerHTML=photoUrl?`<img src="${esc(photoUrl)}" alt="${esc(name)}" loading="lazy" referrerpolicy="no-referrer" onerror="photoFailed(this)">`:'';
 
   const totalSlot=$('ppTotalSlot');
   totalSlot.innerHTML='';
@@ -2349,21 +2398,47 @@ function lookupPlayerPhoto(name){
   const def=((sq&&sq.defaultPhotoUrl)||predictState.defaultPhotoUrl||'').trim();
   if(!name)return def;
   if(map[name])return map[name];
-  const clean=cleanPName(name),keys=Object.keys(map);
-  let k=keys.find(x=>cleanPName(x)===clean);
-  if(!k){
-    const toks=clean.split(' ').filter(Boolean);
-    if(toks.length){
-      const last=toks[toks.length-1],ini=toks[0][0];
-      const lastOf=x=>{const t=cleanPName(x).split(' ').filter(Boolean);return t[t.length-1];};
-      const hits=keys.filter(x=>lastOf(x)===last&&cleanPName(x)[0]===ini);
-      if(hits.length===1)k=hits[0];
-      else{const sur=keys.filter(x=>lastOf(x)===last);if(sur.length===1)k=sur[0];}
-    }
-  }
-  return k?map[k]:def;
+  const k=resolvePlayerName(name,(sq&&sq.playerNames)||Object.keys(map));
+  return (k&&map[k])||def;
 }
-
+/* Which name in the list is this player? Ignores capitals, dots, accents and extra spaces, then allows
+   initials ("S Sudharsan" = "Sai Sudharsan"). Never guesses between two possible players. */
+function resolvePlayerName(name,keys){
+  const norm=s=>cleanPName(String(s||'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z ]+/g,' ').replace(/\s+/g,' ').trim().toLowerCase();
+  const clean=norm(name);if(!clean)return'';
+  let k=keys.find(x=>x===name)||keys.find(x=>norm(x)===clean)||keys.find(x=>norm(x).replace(/ /g,'')===clean.replace(/ /g,''));
+  if(k)return k;
+  const toks=clean.split(' ');
+  const last=toks[toks.length-1], first=toks[0];
+  const hits=[...new Set(keys.filter(x=>{
+    const t=norm(x).split(' ');
+    if(t[t.length-1]!==last)return false;
+    if(toks.length===1||t.length===1)return true;
+    const f=t[0];
+    return f[0]===first[0]&&(f.length<=2||first.length<=2||f.startsWith(first)||first.startsWith(f));
+  }))];
+  return hits.length===1?hits[0]:'';
+}
+/* Turns a Google Drive "share" link into a direct picture link */
+function photoSrc(url){
+  url=(url||'').trim();
+  const m=url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=)([\w-]{20,})/);
+  return m?'https://drive.google.com/thumbnail?id='+m[1]+'&sz=w600':url;
+}
+/* Second address to try when a picture does not load */
+function photoRetryUrl(url){
+  try{const u=new URL(url,location.href);
+    if(u.pathname==='/_next/image'&&u.searchParams.get('url'))return new URL(u.searchParams.get('url'),u.origin).href;
+  }catch(e){}
+  return url;
+}
+function photoFailed(img){
+  if(!img.dataset.retried){
+    img.dataset.retried='1';
+    const next=photoRetryUrl(img.getAttribute('src'));
+    setTimeout(()=>{img.loading='eager';img.src=next;},1200);
+  }else img.remove();
+}
 function renderPoints(sc,narrow){
   const list=$('pts-list');list.innerHTML='';
   /* narrow fetch: row = [Name,TotalPts,BatPts,BowlPts,FieldPts,Sel%,Cap%,VC%] starting at 0
@@ -2393,17 +2468,19 @@ function renderPoints(sc,narrow){
   sorted.forEach((c,i)=>{
     const [name,total,bat,bowl,field,sel,cap,vc]=c;
     const row=document.createElement('div');
-    row.className='pts-row';row.style.animationDelay=(i*.03)+'s';
+    row.className='pts-row'+(i<3?' top'+(i+1):'');row.style.animationDelay=(i*.03)+'s';
+    const tc=teamColorOf(playerTeam(name));
+    if(tc)row.style.setProperty('--tc',tc);
     const ph=photos[i];
-    const photoHtml=anyPhoto?`<span class="pts-photo">${ph?`<img src="${esc(ph)}" alt="${esc(name)}" loading="lazy" onerror="this.remove()">`:''}</span>`:'';
+    const photoHtml=anyPhoto?`<span class="pts-photo">${ph?`<img src="${esc(ph)}" alt="${esc(name)}" loading="lazy" referrerpolicy="no-referrer" onerror="photoFailed(this)">`:''}</span>`:'';
     row.innerHTML=`
       <div class="pts-top">
         <span class="pts-rank">${i+1}</span>
         ${photoHtml}
         <span class="pts-nm">${playerLink(name)}</span>
-        <span class="pts-val">${total||'0'}</span>
+        <span class="pts-val">${total||'0'}<small>pts</small></span>
       </div>
-      <div class="pts-stats1">Bat <b>${bat||'0'}</b> · Bowl <b>${bowl||'0'}</b> · Field <b>${field||'0'}</b></div>
+      <div class="pts-stats1"><span>Bat <b>${bat||'0'}</b></span><span>Bowl <b>${bowl||'0'}</b></span><span>Field <b>${field||'0'}</b></span></div>
       <div class="pts-stats2">
         ${sel?`<span class="pchip sel">Selected by <b>${esc(sel)}</b></span>`:''}
         ${cap?`<span class="pchip cap">Captain by <b>${esc(cap)}</b></span>`:''}
@@ -2946,12 +3023,13 @@ function showPredictClosed(deadline){
 
 function renderPredictWinner(){
   const row=$('pf-winner-row');row.innerHTML='';
-  [predictState.teamA,predictState.teamB].forEach(team=>{
+  [predictState.teamA,predictState.teamB].forEach((team,i)=>{
     const btn=document.createElement('div');
-    btn.className='predict-winner-btn'+(predictState.winner===team?' active':'');
-    btn.textContent=team;
-    const tc=teamColorOf(team);
-    if(tc){ if(predictState.winner===team){btn.style.background=tc;btn.style.borderColor=tc;btn.style.color=readableOn(tc);} else btn.style.borderLeft='6px solid '+tc; }
+    const on=predictState.winner===team;
+    btn.className='predict-winner-btn team'+(on?' active':'');
+    btn.textContent=(on?'✓ ':'')+team;
+    const th=teamTheme(team,i);
+    btn.style.setProperty('--tc',th.bg);btn.style.setProperty('--tfg',th.text);
     btn.onclick=()=>{predictState.winner=team;renderPredictWinner();};
     row.appendChild(btn);
   });
@@ -2970,7 +3048,8 @@ function renderPredictSquadList(){
 
   [[predictState.teamA,predictState.squadA,colA,teamACount],[predictState.teamB,predictState.squadB,colB,teamBCount]].forEach(([teamName,squad,col,teamCount])=>{
     const hdr=document.createElement('div');hdr.className='predict-team-hdr2';hdr.textContent=teamName;
-    {const tc=teamColorOf(teamName);if(tc)hdr.style.boxShadow='inset 0 -4px 0 '+tc;}
+    const th=teamTheme(teamName,col===colA?0:1);
+    col.style.setProperty('--tc',th.bg);col.style.setProperty('--tfg',th.text);
     col.appendChild(hdr);
     squad.forEach(player=>{
       const isSelected=predictState.selectedPlayers.includes(player);
@@ -2981,7 +3060,7 @@ function renderPredictSquadList(){
       /* Photo — same lookup/fallback rule as everywhere else: player's
          own photo (col I/J) if set, else the shared default (J1), else
          no image at all (no generic icon). */
-      const photoUrl=((predictState.photoMap||{})[player]||predictState.defaultPhotoUrl||'').trim();
+      const photoUrl=lookupPlayerPhoto(player);
       /* Disabled if the 11-player total is full, OR this player's own
          team is already at the per-team cap, OR this player's role is
          already at its 8-player cap — checked per row so only the
@@ -2989,9 +3068,9 @@ function renderPredictSquadList(){
       const teamCapped=teamCount>=capMax;
       const roleCapped=roleCat!=='OTHER'&&roleCounts[roleCat]>=ROLE_MAX;
       const disabled=!isSelected&&(maxReached||teamCapped||roleCapped);
-      const card=document.createElement('div');card.className='predict-player-card';
+      const card=document.createElement('div');card.className='predict-player-card'+(isSelected?' picked':'');
       card.innerHTML=`
-        <div class="predict-player-photo">${photoUrl?`<img src="${esc(photoUrl)}" alt="${esc(player)}" loading="lazy" onerror="this.remove()">`:''}</div>
+        <div class="predict-player-photo">${photoUrl?`<img src="${esc(photoUrl)}" alt="${esc(player)}" loading="lazy" referrerpolicy="no-referrer" onerror="photoFailed(this)">`:''}</div>
         <div class="predict-player-info">
           <div class="predict-player-nm2">${esc(player)}</div>
           ${subLine?`<div class="predict-player-role-txt">${esc(subLine)}</div>`:''}
@@ -3006,9 +3085,10 @@ function renderPredictSquadList(){
   $('pf-player-count').textContent=predictState.selectedPlayers.length+'/11 selected';
 
   /* Team-wise counts — flagged red once a side hits the per-team cap */
-  $('pf-team-counts').innerHTML=`
-    <div class="predict-team-count-chip${teamACount>=capMax?' capped':''}">${esc(predictState.teamA)}: <b>${teamACount}</b>/${capMax}</div>
-    <div class="predict-team-count-chip${teamBCount>=capMax?' capped':''}">${esc(predictState.teamB)}: <b>${teamBCount}</b>/${capMax}</div>`;
+  $('pf-team-counts').innerHTML=[[predictState.teamA,teamACount],[predictState.teamB,teamBCount]].map(([t,n],i)=>{
+    const th=teamTheme(t,i);
+    return `<div class="predict-team-count-chip${n>=capMax?' capped':''}" style="--tc:${th.bg};--tfg:${th.text}">${esc(t)}: <b>${n}</b>/${capMax}</div>`;
+  }).join('');
 
   /* Role-wise counts — each of WK/BAT/AR/BOWL needs 1–8; flagged amber
      while still at 0 (only actually a problem once all 11 are picked —
@@ -3026,7 +3106,9 @@ function renderPredictSquadList(){
   const battery=$('pf-battery');battery.innerHTML='';
   for(let i=0;i<11;i++){
     const seg=document.createElement('div');
-    seg.className='predict-battery-seg'+(i<predictState.selectedPlayers.length?' filled':'');
+    const picked=predictState.selectedPlayers[i];
+    seg.className='predict-battery-seg'+(picked?' filled':'');
+    if(picked){const inA=predictState.squadA.includes(picked);seg.style.background=teamTheme(inA?predictState.teamA:predictState.teamB,inA?0:1).bg;}
     battery.appendChild(seg);
   }
 
@@ -3073,23 +3155,6 @@ function togglePlayerSelect(player){
   renderPredictCVC();
 }
 
-/* Deterministic per-team badge color — teamA/teamB (indices 0/1) always
-   get visually distinct entries, so e.g. "SOB" is always dark green/teal
-   and "BPH" is always dark red/black for a given match. */
-const TEAM_COLOR_PALETTE=[
-  {bg:'#0f3d32',border:'#1f6f57',text:'#6ee7b7'}, // dark green/teal
-  {bg:'#2a0d0d',border:'#7a1f1f',text:'#f87171'}, // dark red/black
-  {bg:'#0a1a33',border:'#1e4d8f',text:'#93c5fd'}, // navy
-  {bg:'#1f0a2e',border:'#6b21a8',text:'#d8b4fe'}, // purple
-];
-function teamColorSchemeByIndex(idx){
-  return TEAM_COLOR_PALETTE[idx%TEAM_COLOR_PALETTE.length];
-}
-function teamColorScheme(team){
-  const idx=team===predictState.teamA?0:team===predictState.teamB?1:2;
-  return teamColorSchemeByIndex(idx);
-}
-
 /* Squad + role + team names from the Bilateral sheet — cached and
    side-effect-free (unlike loadPredictTab, this never touches
    predictState's live form-editing fields), so the Predictions tab can
@@ -3120,22 +3185,32 @@ async function ensureSquadRoleData(){
      (H short · I team · J role · K full name · L photo), default photo in L1.
      OLD layout: I = full name, J = photo link, default in J1. Detected automatically. */
   const isUrl=v=>/^(https?:|data:)/i.test((v||'').trim());
-  const newPlayerTable=rows.slice(1,600).some(r=>(r[10]||'').trim()&&isUrl(r[11]));
+  const newPlayerTable=rows.slice(1).some(r=>(r[10]||'').trim()&&isUrl(r[11]));
   const nameCol=newPlayerTable?10:8, urlCol=newPlayerTable?11:9;
-  const defaultPhotoUrl=((row1[urlCol]||'')).trim();
-  const photoMap={};
-  rows.slice(1,600).forEach(r=>{
-    const nm=(r[nameCol]||'').trim(), url=(r[urlCol]||'').trim();
-    if(nm&&url)photoMap[nm]=url;
+  const defaultPhotoUrl=photoSrc(row1[urlCol]);
+  const photoMap={}, playerNames=[], playerTeamMap={};
+  rows.slice(1).forEach(r=>{
+    const nm=(r[nameCol]||'').trim();if(!nm)return;
+    const url=photoSrc(r[urlCol]);
+    playerNames.push(nm);
+    if(url)photoMap[nm]=url;
+    if(newPlayerTable&&(r[8]||'').trim())playerTeamMap[nm]=r[8].trim();
   });
-  /* Team table. NEW: N = Team Name · O = Colour · P = Logo · Q = Short name (header "Team Name" in N1).
-     OLD: L = name · M = colour or logo link · N = logo link. */
-  const teamLogoMap={}, teamColorMap={}, teamShortMap={};
-  if((row1[13]||'').trim().toLowerCase()==='team name'){
-    rows.slice(1,60).forEach(r=>{
-      const tn=(r[13]||'').trim();if(!tn)return;
-      const c=normColor((r[14]||'').trim()), logo=(r[15]||'').trim(), sh=(r[16]||'').trim();
-      if(c)teamColorMap[tn]=c; if(logo)teamLogoMap[tn]=logo; if(sh)teamShortMap[tn]=sh;
+  squadA.forEach(n=>{playerTeamMap[n]=teamA;});
+  squadB.forEach(n=>{playerTeamMap[n]=teamB;});
+  /* Team table, found by its header texts in row 1: "Team Name" · "Primary Colour" · "Secondary Colour"
+     · "Logo" · "Short name" (optional). Column order does not matter. OLD layout: L name · M colour/logo · N logo. */
+  const teamLogoMap={}, teamColorMap={}, teamColor2Map={}, teamShortMap={};
+  const heads=row1.map(h=>(h||'').trim().toLowerCase());
+  const nameAt=heads.indexOf('team name');
+  if(nameAt>-1){
+    const find=re=>heads.findIndex((h,i)=>i>nameAt&&re.test(h));
+    const c1At=find(/^(primary\s*)?colou?r$|^primary/), c2At=find(/^secondary/), logoAt=find(/logo/), shortAt=find(/short/);
+    const cell=(r,i)=>i>-1?(r[i]||'').trim():'';
+    rows.slice(1,80).forEach(r=>{
+      const tn=cell(r,nameAt);if(!tn)return;
+      const c=normColor(cell(r,c1At)), c2=normColor(cell(r,c2At)), logo=cell(r,logoAt), sh=cell(r,shortAt);
+      if(c)teamColorMap[tn]=c; if(c2)teamColor2Map[tn]=c2; if(logo)teamLogoMap[tn]=logo; if(sh)teamShortMap[tn]=sh;
     });
   }else{
     rows.slice(1,40).forEach(r=>{
@@ -3145,6 +3220,12 @@ async function ensureSquadRoleData(){
       else{ const c=normColor(m); if(c)teamColorMap[tn]=c; if(n)teamLogoMap[tn]=n; }
     });
   }
+  /* B1/E1 hold the short codes, A1/D1 the full names — remember which is which */
+  const teamAlias={};
+  [[row1[1],row1[0]],[row1[4],row1[3]]].forEach(([code,full])=>{
+    code=(code||'').trim();full=(full||'').trim();
+    if(code&&full)teamAlias[code.toLowerCase()]=full;
+  });
   /* Deadline: H1 (Apps Script writes it there). If H1 is empty, use the cell next to a "Match Time" label. */
   const labelled=re=>{for(let c=0;c<row1.length-1;c++){if(re.test((row1[c]||'').trim()))return (row1[c+1]||'').trim();}return '';};
   const deadlineStr=(row1[7]||'').trim()||labelled(/^match\s*time/i);
@@ -3152,7 +3233,7 @@ async function ensureSquadRoleData(){
      (old sheets: N1 numeric). Blank = 10. */
   const capRaw=parseInt(labelled(/^team\s*cap/i)||row1[13],10);
   const teamCapMax=(Number.isFinite(capRaw)&&capRaw>0)?capRaw:10;
-  _squadRoleCache={teamA,teamB,squadA,squadB,roleMap,photoMap,shortNameMap,defaultPhotoUrl,teamLogoMap,teamColorMap,teamShortMap,teamCapMax,deadlineStr};
+  _squadRoleCache={teamA,teamB,squadA,squadB,roleMap,photoMap,playerNames,playerTeamMap,shortNameMap,defaultPhotoUrl,teamLogoMap,teamColorMap,teamColor2Map,teamShortMap,teamAlias,teamCapMax,deadlineStr};
   return _squadRoleCache;
 }
 
@@ -3164,16 +3245,30 @@ async function ensureSquadRoleData(){
 function lookupTeamAttr(label,mapName){
   const sq=_squadRoleCache;
   const map=(sq&&sq[mapName])||{};
-  const clean=(label||'').trim();
-  if(!clean)return'';
-  if(map[clean])return map[clean];
-  const cLower=clean.toLowerCase();
-  const ini=k=>k.split(/\s+/).map(w=>w[0]).join('').toLowerCase();
-  const key=Object.keys(map).find(k=>{
-    const kLower=k.toLowerCase();
-    return kLower===cLower||kLower.includes(cLower)||cLower.includes(kLower)||(k.includes(' ')&&ini(k)===cLower);
+  const key=findTeamKey(label,Object.keys((sq&&sq.teamColorMap)||{}).concat(Object.keys((sq&&sq.teamLogoMap)||{}),Object.keys(map)));
+  return key?(map[key]||''):'';
+}
+/* Which row of the team table does this label mean? Exact name → short code ("RCB", "RCB-W") → part of the name.
+   Women's and men's teams are never mixed up. */
+function findTeamKey(label,keys){
+  let clean=(label||'').trim();if(!clean)return'';
+  const sq=_squadRoleCache;
+  const alias=sq&&sq.teamAlias&&sq.teamAlias[clean.toLowerCase()];
+  const low=s=>s.toLowerCase().replace(/\s+/g,' ').trim();
+  const squash=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
+  for(const t of [clean,alias].filter(Boolean)){const k=keys.find(x=>low(x)===low(t));if(k)return k;}
+  if(alias)clean=alias;
+  const women=s=>/\bwomen\b|[- ]w$/i.test(s.trim());
+  const base=s=>low(s).replace(/\s*\bwomen\b/,'');
+  const same=keys.filter(k=>women(k)===women(clean));
+  const code=squash(clean);
+  let k=same.find(x=>{
+    const known=KNOWN_TEAM_SHORT[base(x)]||base(x).split(' ').map(w=>w[0]).join('');
+    return squash(known)+(women(x)?'w':'')===code;
   });
-  return key?map[key]:'';
+  if(k)return k;
+  const c=base(clean);
+  return (c.length>3&&same.find(x=>base(x).includes(c)||c.includes(base(x))))||'';
 }
 /* Short team name for tight spaces ("Royal Challengers Bengaluru" → "RCB"): Bilateral team table column Q first,
    then the standard IPL/WPL codes, then initials for long names. */
@@ -3191,6 +3286,18 @@ function teamLinkShort(name){
 }
 function lookupTeamLogo(label){return lookupTeamAttr(label,'teamLogoMap');}
 function teamColorOf(label){return lookupTeamAttr(label,'teamColorMap');}
+function teamColor2Of(label){return lookupTeamAttr(label,'teamColor2Map');}
+/* Colours used on the Predict / Predictions pages: primary as the fill, black or white text on top */
+function teamTheme(team,idx){
+  const bg=teamColorOf(team)||['#0f3d32','#7a1f1f','#1e4d8f'][idx]||'#6b21a8';
+  return {bg,text:readableOn(bg)};
+}
+function playerTeam(name){
+  const sq=_squadRoleCache;if(!sq)return'';
+  const map=sq.playerTeamMap||{};
+  const key=resolvePlayerName(name,Object.keys(map));
+  return key?map[key]:'';
+}
 
 /* "#C8102E" / "C8102E" / "red" → a valid CSS colour, else '' */
 function normColor(s){
@@ -3208,7 +3315,7 @@ function _rgbOf(c){
 /* white or near-black text, whichever reads better on this colour */
 function readableOn(c){
   const [r,g,b]=_rgbOf(c).map(v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);});
-  return (0.2126*r+0.7152*g+0.0722*b)>0.38?'#111':'#fff';
+  return (0.2126*r+0.7152*g+0.0722*b)>0.25?'#111':'#fff';
 }
 function applyHeroColors(t1,t2){
   const card=document.querySelector('.hero-card');if(!card)return;
@@ -3216,6 +3323,7 @@ function applyHeroColors(t1,t2){
   if(!c1&&!c2){card.classList.remove('team-colors');return;}
   const f1=c1||'#c62828',f2=c2||'#0d2268';
   card.style.setProperty('--t1',f1);card.style.setProperty('--t2',f2);
+  card.style.setProperty('--t1b',teamColor2Of(t1)||f1);card.style.setProperty('--t2b',teamColor2Of(t2)||f2);
   const els=card.querySelectorAll('.hero-scores .hero-team');
   if(els[0])els[0].style.setProperty('--hfg',readableOn(f1));
   if(els[1])els[1].style.setProperty('--hfg',readableOn(f2));
@@ -3299,9 +3407,7 @@ function roleGroupedPlayersHtml(allPlayers,capVal,vcVal,opts){
   const sq=_squadRoleCache;
   const roleMap=sq?sq.roleMap:(predictState.roleMap||{});
   const squadA=sq?sq.squadA:(predictState.squadA||[]);
-  const photoMap=sq?sq.photoMap:(predictState.photoMap||{});
   const shortNameMap=sq?sq.shortNameMap:(predictState.shortNameMap||{});
-  const defaultPhotoUrl=((sq?sq.defaultPhotoUrl:predictState.defaultPhotoUrl)||'').trim();
   const buckets={WK:[],BAT:[],AR:[],BOWL:[],OTHER:[]};
   allPlayers.forEach(name=>{
     if(!name)return;
@@ -3314,7 +3420,7 @@ function roleGroupedPlayersHtml(allPlayers,capVal,vcVal,opts){
     html+=`<div class="rg-section"><div class="rg-section-title">${esc(label)}</div><div class="rg-row">`;
     names.forEach(name=>{
       const isTeamA=squadA.includes(name);
-      const tc=teamColorSchemeByIndex(isTeamA?0:1);
+      const tc=teamTheme(sq?(isTeamA?sq.teamA:sq.teamB):(isTeamA?predictState.teamA:predictState.teamB),isTeamA?0:1);
       const isCap=name===capVal, isVc=name===vcVal;
       const badge=isCap?'<span class="rg-photo-badge c">C</span>':isVc?'<span class="rg-photo-badge vc">VC</span>':'';
       /* Player's own photo (col I/J) only — J1's shared default is used
@@ -3322,8 +3428,7 @@ function roleGroupedPlayersHtml(allPlayers,capVal,vcVal,opts){
          player's own URL exists but fails to load (that would make J1
          appear to "win" even when a real photo was set). A broken photo
          just falls through to the neutral silhouette instead. */
-      const individualUrl=(photoMap[name]||'').trim();
-      const primaryUrl=individualUrl||defaultPhotoUrl;
+      const primaryUrl=lookupPlayerPhoto(name);
       /* Display label: short name from Bilateral col A/D when set,
          falling back to the full name. The FULL name (name) stays the
          key for everything else — click handler, points lookup, C/VC
@@ -3340,9 +3445,9 @@ function roleGroupedPlayersHtml(allPlayers,capVal,vcVal,opts){
         <div class="rg-card"${clickAttrs}>
           <div class="rg-photo-outer">
             ${badge}
-            ${primaryUrl?`<div class="rg-photo-wrap"><img class="rg-photo" src="${esc(primaryUrl)}" alt="${nameEsc}" loading="lazy" onerror="this.remove()"></div>`:''}
+            ${primaryUrl?`<div class="rg-photo-wrap"><img class="rg-photo" src="${esc(primaryUrl)}" alt="${nameEsc}" loading="lazy" referrerpolicy="no-referrer" onerror="photoFailed(this)"></div>`:''}
           </div>
-          <div class="rg-name-plate" style="background:${tc.bg};color:${tc.text};border-color:${tc.border}">${nameEsc}</div>
+          <div class="rg-name-plate" style="background:${tc.bg};color:${tc.text};border-color:${tc.bg}">${nameEsc}</div>
           ${ptsHtml}
         </div>`;
     });
@@ -3364,21 +3469,22 @@ function renderPredictCVC(){
   sortedPlayers.forEach(player=>{
     const role=(predictState.roleMap||{})[player]||'';
     const team=predictState.squadA.includes(player)?predictState.teamA:predictState.teamB;
-    const tc=teamColorScheme(team);
+    const tc=teamTheme(team,team===predictState.teamA?0:1);
     const isCap=predictState.captain===player;
     const isVc=predictState.vc===player;
     const cPctN=lookupPct(capPct,player), vPctN=lookupPct(vcPct,player);
     const cPct=cPctN!==undefined?cPctN+'%':undefined;
     const vPct=vPctN!==undefined?vPctN+'%':undefined;
-    const photoUrl=((predictState.photoMap||{})[player]||predictState.defaultPhotoUrl||'').trim();
+    const photoUrl=lookupPlayerPhoto(player);
 
-    const row=document.createElement('div');row.className='cvc-row2';
+    const row=document.createElement('div');row.className='cvc-row2'+(isCap||isVc?' picked':'');
+    row.style.setProperty('--tc',tc.bg);row.style.setProperty('--tfg',tc.text);
     row.innerHTML=`
-      <div class="cvc-row2-photo">${photoUrl?`<img src="${esc(photoUrl)}" alt="${esc(player)}" loading="lazy" onerror="this.remove()">`:''}</div>
+      <div class="cvc-row2-photo">${photoUrl?`<img src="${esc(photoUrl)}" alt="${esc(player)}" loading="lazy" referrerpolicy="no-referrer" onerror="photoFailed(this)">`:''}</div>
       <div class="cvc-row2-info">
         <div class="cvc-row2-nm">${esc(player)}</div>
         <div class="cvc-row2-tags">
-          <span class="cvc-team-badge" style="background:${tc.bg};border-color:${tc.border};color:${tc.text}">${esc(team)}</span>
+          <span class="cvc-team-badge" style="background:${tc.bg};border-color:${tc.bg};color:${tc.text}">${esc(team)}</span>
           ${role?`<span class="cvc-role-tag">${esc(role)}</span>`:''}
         </div>
       </div>
@@ -4196,7 +4302,30 @@ async function runDiagnostics(){
       add(!!p.bilateral,'Code.gs finds the Bilateral tab',p.bilateral?'':'Name the tab "Bilateral" or set CMX_BILATERAL_GID.');}}
   body.innerHTML='<div class="past-ai">'+(L.every(x=>x.ok)?'✅ Everything checks out':'❌ '+L.filter(x=>!x.ok).length+' problem(s) found — fix the red lines top to bottom')+'</div>'+
     L.map(x=>`<div class="past-kv" style="align-items:flex-start;background:#fff;border:1px solid #ece8e2;border-radius:10px;padding:8px 10px;margin-bottom:6px;display:block"><div style="font-weight:700;color:${x.ok?'#2e7d32':'#c62828'}">${x.ok?'✓':'✗'} ${esc(x.title)}</div>${(!x.ok&&x.detail)?`<div style="font-size:.76rem;color:#666;margin-top:3px;word-break:break-word">${esc(x.detail)}</div>`:''}</div>`).join('')+
-    '<button class="rbtn" style="margin-top:8px" onclick="runDiagnostics()">Run again</button>';
+    '<button class="rbtn" style="margin-top:8px" onclick="runDiagnostics()">Run again</button> <button class="rbtn" style="margin-top:8px" onclick="checkPlayerPhotos()">Check player photos</button><div id="photo-report"></div>';
+}
+/* Tries every photo link and lists the players whose picture will not show, with the reason */
+async function checkPlayerPhotos(){
+  const out=$('photo-report');out.innerHTML='<div class="past-status"><div class="spin"></div><span id="photo-prog">Checking photos…</span></div>';
+  _squadRoleCache=null;
+  let q;try{q=await ensureSquadRoleData();}catch(e){out.textContent='Could not read the Bilateral tab: '+e.message;return;}
+  const names=[...new Set([...q.squadA,...q.squadB,...q.playerNames])];
+  const loads=url=>new Promise(res=>{const im=new Image();im.referrerPolicy='no-referrer';const t=setTimeout(()=>res(false),15000);
+    im.onload=()=>{clearTimeout(t);res(true);};im.onerror=()=>{clearTimeout(t);res(false);};im.src=url;});
+  const noName=[],noLink=[],broken=[];let done=0,next=0;
+  const worker=async()=>{while(next<names.length){
+    const n=names[next++];
+    const key=resolvePlayerName(n,q.playerNames);
+    const url=key&&q.photoMap[key];
+    if(!key)noName.push(n);
+    else if(!url)noLink.push(n);
+    else if(!await loads(url)&&!await loads(photoRetryUrl(url)))broken.push(n+' — '+url);
+    const p=$('photo-prog');if(p)p.textContent='Checking photos… '+(++done)+'/'+names.length;
+  }};
+  await Promise.all([1,2,3,4,5,6].map(worker));
+  const sec=(t,a)=>a.length?`<div class="past-section-t">${esc(t)} (${a.length})</div><div style="font-size:.74rem;word-break:break-all;background:#fff;border:1px solid #ece8e2;border-radius:10px;padding:8px 10px;-webkit-user-select:text;user-select:text">${a.map(esc).join('<br>')}</div>`:'';
+  out.innerHTML=`<div class="past-section-t">${names.length-noName.length-noLink.length-broken.length} of ${names.length} photos OK</div>`
+    +sec('Link does not open as a picture',broken)+sec('Photo link cell is empty (column L)',noLink)+sec('Squad name not found in column K',noName);
 }
 if(/[?&]debug=1/.test(location.search))setTimeout(runDiagnostics,1500);
 
