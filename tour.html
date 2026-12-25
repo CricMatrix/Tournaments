@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cricmatrix Tournament</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:#f2f3f8;color:#151b3d;font-size:14px;padding-bottom:40px}
+header{background:#0a1a5c;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+header a{color:#aebcff;text-decoration:none;font-size:.8rem}
+h1{font-family:'Oswald',sans-serif;font-size:1.15rem}
+main{max-width:640px;margin:0 auto;padding:12px 16px}
+nav{display:flex;gap:6px;margin-bottom:12px}
+nav button{flex:1;padding:10px 4px;border:1px solid #d5d8e8;border-radius:10px;background:#fff;font-weight:700;color:#151b3d}
+nav button.on{background:#0a1a5c;color:#fff;border-color:#0a1a5c}
+.card{background:#fff;border:1px solid #e3e5ee;border-radius:14px;padding:12px;margin-bottom:10px}
+label{display:block;font-weight:700;margin-bottom:6px}
+input,select{width:100%;padding:11px;border:1px solid #d5d8e8;border-radius:10px;font:inherit;background:#fff;margin-bottom:6px}
+input:disabled,select:disabled{background:#f2f3f8;color:#555}
+.btn{width:100%;padding:13px;border:0;border-radius:12px;background:#c62828;color:#fff;font:700 1rem 'Inter',sans-serif}
+.btn:disabled{opacity:.5}
+.muted{color:#737a99;font-size:.78rem}
+.msg{margin:8px 0;font-weight:600;text-align:center}
+.row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;cursor:pointer}
+.rank{width:28px;height:28px;border-radius:50%;background:#eef0f6;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.top1 .rank{background:#f0b429}.top2 .rank{background:#b7c0cf}.top3 .rank{background:#cd8b5c;color:#fff}
+.nm{flex:1;font-weight:700}
+.val{font-family:'Oswald',sans-serif;font-size:1.25rem;text-align:right}
+.val small{display:block;font:600 .66rem 'Inter',sans-serif;color:#737a99}
+.pos{color:#1b7f3b}.neg{color:#c62828}
+.det{display:none;border-top:1px dashed #d5d8e8;margin-top:10px}
+.open .det{display:block}
+.q{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #f0f1f6}
+.q b{display:block}.q span:last-child{text-align:right;flex:none;max-width:45%}
+table{border-collapse:collapse;width:100%;font-size:10px;margin:6px 0 14px;background:#fff}
+th,td{border:1px solid #999;padding:3px 4px;text-align:left;vertical-align:top}
+th{background:#e8eaf6}
+tr{break-inside:avoid}
+#print{display:none}
+@media print{
+  @page{size:A4 landscape;margin:8mm}
+  body{background:#fff;padding:0}
+  header,main{display:none}
+  #print{display:block;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header><div><h1 id="title">🏆 Tournament</h1><div class="muted" id="who" style="color:#aebcff"></div></div><a href="index.html">← Daily game</a></header>
+<main>
+  <div id="msg" class="msg">Loading…</div>
+  <button class="btn" id="signin" style="display:none">Sign in with Google</button>
+  <div id="app" style="display:none">
+    <nav><button data-t="pick" class="on">My picks</button><button data-t="table">Standings</button><button data-t="all">Who picked whom</button></nav>
+    <div id="pick"></div><div id="table" style="display:none"></div><div id="all" style="display:none"></div>
+  </div>
+</main>
+<div id="print"></div>
+<datalist id="players"></datalist>
+<script>
+const CONFIG={
+  TITLE:'IPL 2027',
+  THEME:'navy',                                       // 'navy' = IPL-website look · 'stadium' = the stadium photo (bg.jpg)                                   // shown next to the logo
+  SHEET_ID:'12S9LGR7ETdvdMllroCKu98E4ckT0z1rSagbcegcW0Qg',      // the long id between /d/ and /edit in the sheet URL
+  APPS_SCRIPT_URL:'https://script.google.com/macros/s/AKfycbxEmrQODm0TgnRPjGsSEuRIivwmbwziNeOQ1H2Ja3hbKW3mtYlC-JxRaL4xW1bd3_MrlA/exec',   // Apps Script → Deploy → Web app URL (…/exec)
+  LEADERBOARD_GID:1532066055,                         // #gid= of the Leaderboard tab
+  BILATERAL_GID:638993616,                            // #gid= of the Bilateral tab
+  FIREBASE:{apiKey:'AIzaSyDHfNRHfoF8_6PwcqO_oM9Z-wgBvZrvsuQ',authDomain:'cricket-66788.firebaseapp.com',projectId:'cricket-66788',appId:'1:558599764488:web:a86f64d29a0dd06669efbd'},   // Firebase console → Project settings → Your apps (Web)
+  NAME_MIN:2,NAME_MAX:10                              // same rule as Code.gs
+};
+/* ═══ SCORING (pure functions) ═══ */
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\([^)]*\)/g,'').replace(/[^a-zA-Z0-9 ]+/g,' ').replace(/\s+/g,' ').trim().toLowerCase();
+function editDistance(a,b){
+  let prev=[...Array(b.length+1).keys()];
+  for(let i=1;i<=a.length;i++){const cur=[i];for(let j=1;j<=b.length;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=cur;}
+  return prev[b.length];
+}
+/* Which entry of a ranked list is this player? Allows initials and small spelling differences. */
+function findName(name,list){
+  const n=norm(name);if(!n)return -1;
+  let i=list.findIndex(x=>norm(x)===n||norm(x).replace(/ /g,'')===n.replace(/ /g,''));
+  if(i>-1)return i;
+  const t=n.split(' ');
+  let hits=list.map((x,k)=>[norm(x).split(' '),k]).filter(([u])=>u.length>1&&t.length>1&&u[u.length-1]===t[t.length-1]&&u[0][0]===t[0][0]&&(u[0].length<=2||t[0].length<=2));
+  if(hits.length===1)return hits[0][1];
+  hits=list.map((x,k)=>[norm(x),k]).filter(([u])=>n.length>=8&&u[0]===n[0]&&editDistance(u,n)<=2);
+  return hits.length===1?hits[0][1]:-1;
+}
+/* Ranked list for a player question: [{name,rank,value}] — equal figures share a rank */
+function rankList(q,stats){
+  if(q.result){                                   // typed by the organiser: "1st, 2nd, 3rd"; "=" joins a tie
+    let at=1;const out=[];
+    q.result.split(',').map(g=>g.split('=').map(s=>s.trim()).filter(Boolean)).filter(g=>g.length).forEach(g=>{g.forEach(n=>out.push({name:n,rank:at,value:''}));at+=g.length;});
+    return out;
+  }
+  if(!q.heading)return[];
+  const h=stats.findIndex(r=>norm(r[1])===norm(q.heading)&&norm(r[1])!=='');
+  if(h<0)return[];
+  const head=(stats[h+1]||[]).map(norm);
+  const pc=head.findIndex(x=>/^(player|player name|batsmen|batsman|bowler)$/.test(x)), vc=head.indexOf(norm(q.column)), oc=head.indexOf('ovs');
+  if(pc<0||vc<0)return[];
+  const out=[],seen={};let count=0,prev=null,rank=0;
+  for(let i=h+2;i<stats.length;i++){
+    const name=(stats[i][pc]||'').trim();if(!name||name[0]==='#')break;
+    if(seen[norm(name)])continue;                 // a player counts once, at his best
+    if(q.minOvers&&oc>-1&&parseFloat(stats[i][oc])<q.minOvers)continue;
+    seen[norm(name)]=1;count++;
+    const value=(stats[i][vc]||'').trim();
+    if(value!==prev){rank=count;prev=value;}
+    if(rank>q.topN)break;
+    out.push({name,rank,value});
+  }
+  return out;
+}
+/* → {questions:[{q,status,pot,winners,ranks}], people:[{name,won,net,by:{qid:{tokens,rank,correct}}}]} */
+function score(config,entries,stats){
+  const pot=config.tokens*entries.length;
+  const res=config.questions.map(q=>{
+    const info={q,status:'pending',winners:[],by:{}};
+    if(q.type==='player'){
+      const list=rankList(q,stats);
+      if(!list.length)return info;
+      entries.forEach(e=>{const i=findName(e.picks[q.id],list.map(x=>x.name));if(i>-1)info.by[e.name]={rank:list[i].rank};});
+      const best=Math.min(...Object.values(info.by).map(x=>x.rank));
+      info.winners=entries.filter(e=>info.by[e.name]&&info.by[e.name].rank===best).map(e=>e.name);
+      info.status=info.winners.length?'held':'check';    // nobody listed: organiser checks the site and types it
+    }else{
+      const actual=q.result.split(',').map(norm).filter(Boolean);
+      if(!actual.length)return info;
+      if(q.type==='teams4'){
+        entries.forEach(e=>{info.by[e.name]={correct:(e.picks[q.id]||[]).filter(t=>actual.includes(norm(t))).length};});
+        const best=Math.max(0,...Object.values(info.by).map(x=>x.correct));
+        if(best>=2)info.winners=entries.filter(e=>info.by[e.name].correct===best).map(e=>e.name);
+      }else info.winners=entries.filter(e=>actual.includes(norm(e.picks[q.id]))).map(e=>e.name);
+      info.status=info.winners.length?'held':'shared';   // nobody right: pot goes to the other questions
+    }
+    return info;
+  });
+  const dead=res.filter(r=>r.status==='shared').length, live=res.length-dead;
+  const each=live?pot+dead*pot/live:0;
+  res.forEach(r=>{r.pot=r.status==='shared'?0:each;});
+  const entry=config.tokens*config.questions.length;
+  const people=entries.map(e=>{
+    let won=0;const by={};
+    res.forEach(r=>{const tokens=r.winners.includes(e.name)?r.pot/r.winners.length:0;won+=tokens;by[r.q.id]={tokens,...(r.by[e.name]||{})};});
+    return{name:e.name,won,net:won-entry,by};
+  }).sort((a,b)=>b.won-a.won||a.name.localeCompare(b.name));
+  return{questions:res,people,pot,entry};
+}
+/* ═══ END SCORING ═══ */
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=n=>String(Math.round(n*10)/10);
+const when=t=>t?new Date(t).toLocaleString([],{dateStyle:'medium',timeStyle:'short'}):'not set';
+const pickText=v=>Array.isArray(v)?v.join(', '):(v||'—');
+let S=null,auth=null,user=null;
+
+async function api(body){
+  const idToken=await user.getIdToken();
+  const r=await fetch(CONFIG.APPS_SCRIPT_URL,{method:'POST',body:JSON.stringify({...body,idToken})});
+  return r.json();
+}
+async function load(){
+  $('msg').textContent='Loading…';
+  try{
+    const r=await api({action:'tourState'});
+    if(!r.success){$('msg').textContent=r.needName?'Choose your name in the daily game first (Predict tab), then come back.':(r.message||'Could not load.');return;}
+    S=r;$('msg').textContent='';$('app').style.display='';
+    render();
+  }catch(e){console.error(e);$('msg').textContent='Could not reach the server. Reload to try again.';}
+}
+function render(){
+  $('title').textContent='🏆 '+S.config.name;
+  $('players').innerHTML=S.players.map(p=>`<option value="${esc(p.n)}">${esc([p.t,p.r].filter(Boolean).join(' · '))}</option>`).join('');
+  renderPick();renderTable();renderAll();
+}
+const teamSelect=(attr,val,off)=>`<select ${attr} ${off}><option value="">Select team</option>${S.teams.map(t=>`<option${t===val?' selected':''}>${esc(t)}</option>`).join('')}</select>`;
+const playerInput=(attr,val,off)=>`<input ${attr} list="players" autocomplete="off" placeholder="Type a player's name" value="${esc(val||'')}" ${off}>`;
+
+function renderPick(){
+  const c=S.config,m=S.mine||{picks:{},subs:[],log:[]},off=S.open?'':'disabled';
+  let h=`<div class="card muted">Predictions close: <b>${esc(when(c.deadline))}</b><br>Subs close: <b>${esc(when(c.subDeadline))}</b><br>Entry: ${num(c.tokens*c.questions.length)} tokens (${num(c.tokens)} per question) · ${S.submitted.length} entered${S.submitted.length?': '+esc(S.submitted.join(', ')):''}</div>`;
+  if(!S.open&&!S.mine){$('pick').innerHTML=h+`<div class="card">${c.deadline?'Predictions are closed and you have no entry for this tournament.':'Predictions are not open yet.'}</div>`;return;}
+  if(S.subOpen){
+    const used=m.log.map(l=>l.slot),free=m.subs.map((n,i)=>({n,i})).filter(x=>!used.includes(x.i));
+    h+=`<div class="card"><label>Use a substitute</label>${free.length?`
+      <select id="subq">${c.questions.filter(q=>q.type==='player').map(q=>`<option value="${q.id}">${esc(q.title)} — ${esc(m.picks[q.id])}</option>`).join('')}</select>
+      <select id="subn">${free.map(x=>`<option value="${x.i}">Bring in ${esc(x.n)}</option>`).join('')}</select>
+      <button class="btn" id="subgo">Make this substitution</button>`:'<div class="muted">All your substitutes are used.</div>'}</div>`;
+  }
+  h+=c.questions.map(q=>{
+    const v=m.picks[q.id];
+    const field=q.type==='teams4'?[0,1,2,3].map(i=>teamSelect(`data-q="${q.id}" data-i="${i}"`,(v||[])[i],off)).join('')
+      :q.type==='team'?teamSelect(`data-q="${q.id}"`,v,off):playerInput(`data-q="${q.id}"`,v,off);
+    return `<div class="card"><label>${esc(q.title)}</label>${field}</div>`;
+  }).join('');
+  if(c.subs)h+=`<div class="card"><label>Your ${c.subs} substitutes</label><div class="muted" style="margin-bottom:8px">Name a player twice to be able to bring him in twice.</div>${Array.from({length:c.subs},(_,i)=>{
+    const l=m.log.find(x=>x.slot===i);
+    return playerInput(`data-sub="${i}"`,m.subs[i],off)+(l?`<div class="muted">Used: ${esc(l.out)} → ${esc(l.in)} (${esc((c.questions.find(q=>q.id===l.q)||{}).title)})</div>`:'');
+  }).join('')}</div>`;
+  if(S.open)h+=`<button class="btn" id="save">${S.mine?'Update my picks':'Submit my picks'}</button>`;
+  h+='<div class="msg" id="pmsg"></div>';
+  $('pick').innerHTML=h;
+  if($('save'))$('save').onclick=save;
+  if($('subgo'))$('subgo').onclick=substitute;
+}
+async function send(body,btn,ok){
+  btn.disabled=true;
+  try{const r=await api(body);if(r.success){await load();$('pmsg').textContent=ok;}else $('pmsg').textContent='⚠️ '+r.message;}
+  catch(e){$('pmsg').textContent='⚠️ Could not reach the server. Try again.';}
+  btn.disabled=false;
+}
+function save(){
+  const picks={},subs=[];
+  /* typed names are matched back to the list, so capitals and spaces do not matter */
+  const exact=v=>{const p=S.players.find(x=>norm(x.n)===norm(v));return p?p.n:v.trim();};
+  S.config.questions.forEach(q=>{
+    const els=[...document.querySelectorAll(`[data-q="${q.id}"]`)];
+    picks[q.id]=q.type==='teams4'?els.map(e=>e.value):q.type==='team'?els[0].value:exact(els[0].value);
+  });
+  document.querySelectorAll('[data-sub]').forEach(e=>subs.push(exact(e.value)));
+  send({action:'tourSave',picks,subs},$('save'),'✅ Saved. You can change it until the deadline.');
+}
+function substitute(){
+  const q=$('subq'),n=$('subn');
+  if(!confirm(`${q.options[q.selectedIndex].text}\n${n.options[n.selectedIndex].text}?\n\nThis cannot be undone.`))return;
+  send({action:'tourSub',q:q.value,slot:+n.value},$('subgo'),'✅ Substitution done.');
+}
+const hiddenNote=()=>`<div class="card">Picks stay hidden until the prediction deadline (${esc(when(S.config.deadline))}).</div>`;
+
+function renderTable(){
+  if(!S.entries.length){$('table').innerHTML=hiddenNote();return;}
+  const r=score(S.config,S.entries,S.stats);
+  const check=r.questions.filter(x=>x.status==='check').map(x=>x.q.title);
+  let h=`<div class="card muted">If the tournament ended now. Pot per question: ${num(r.pot)}. Tokens not yet decided are not counted.${check.length?`<br><b>Organiser to check:</b> nobody's pick is in the list for ${esc(check.join(', '))}.`:''}</div>`;
+  h+=r.people.map((p,i)=>{
+    const e=S.entries.find(x=>x.name===p.name);
+    const rows=r.questions.map(x=>{
+      const b=p.by[x.q.id];
+      const where=x.status==='pending'?'Awaiting result':x.status==='shared'?'Nobody right — shared':x.q.type==='player'?(b.rank?'Rank '+b.rank:'Not in list'):x.q.type==='teams4'?b.correct+' of 4 right':(b.tokens?'Right':'Wrong');
+      const lead=x.status==='held'&&!b.tokens?' · held by '+x.winners.join(', '):'';
+      return `<div class="q"><span><b>${esc(pickText(e.picks[x.q.id]))}</b><span class="muted">${esc(x.q.title)}</span></span><span><b class="${b.tokens?'pos':''}">${num(b.tokens)}</b><span class="muted">${esc(where+lead)}</span></span></div>`;
+    }).join('');
+    const subs=e.log.map(l=>`<div class="muted">Sub: ${esc(l.out)} → ${esc(l.in)}</div>`).join('');
+    return `<div class="card person top${i+1}"><div class="row"><span class="rank">${i+1}</span><span class="nm">${esc(p.name)}</span><span class="val">${num(p.won)}<small class="${p.net<0?'neg':'pos'}">net ${p.net>0?'+':''}${num(p.net)}</small></span></div><div class="det">${rows}${subs}</div></div>`;
+  }).join('');
+  $('table').innerHTML=h;
+  $('table').querySelectorAll('.person .row').forEach(el=>el.onclick=()=>el.parentElement.classList.toggle('open'));
+}
+/* who picked whom: {choice: [names]} */
+function groups(q){
+  const g={};
+  S.entries.forEach(e=>[].concat(e.picks[q.id]||[]).forEach(v=>(g[v]=g[v]||[]).push(e.name)));
+  return Object.entries(g).sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0]));
+}
+function renderAll(){
+  if(!S.entries.length){$('all').innerHTML=hiddenNote();$('print').innerHTML='';return;}
+  $('all').innerHTML='<button class="btn" id="pdf" style="margin-bottom:10px">📄 Save as PDF</button>'+S.config.questions.map(q=>`<div class="card"><label>${esc(q.title)}</label>${groups(q).map(([v,n])=>`<div class="q"><span><b>${esc(v)}</b></span><span>${esc(n.join(', '))}</span></div>`).join('')}</div>`).join('');
+  $('pdf').onclick=()=>window.print();
+  const names=S.entries.map(e=>e.name),C=S.config;
+  let h=`<h1>${esc(C.name)} — tournament predictions</h1><table><tr><th>Question</th>${names.map(n=>`<th>${esc(n)}</th>`).join('')}</tr>`;
+  h+=C.questions.map(q=>`<tr><th>${esc(q.title)}</th>${S.entries.map(e=>`<td>${esc(pickText(e.picks[q.id]))}</td>`).join('')}</tr>`).join('');
+  if(C.subs)h+=`<tr><th>Substitutes</th>${S.entries.map(e=>`<td>${e.subs.map(esc).join('<br>')}</td>`).join('')}</tr>`;
+  h+='</table><h1>Who picked whom</h1><table><tr><th>Question</th><th>Pick</th><th>Picked by</th></tr>';
+  h+=C.questions.map(q=>groups(q).map(([v,n],i,a)=>`<tr>${i?'':`<th rowspan="${a.length}">${esc(q.title)}</th>`}<td>${esc(v)}</td><td>${esc(n.join(', '))}</td></tr>`).join('')).join('');
+  $('print').innerHTML=h+'</table>';
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  ['pick','table','all'].forEach(id=>$(id).style.display=id===b.dataset.t?'':'none');
+});
+
+(async()=>{
+  try{
+    const base='https://www.gstatic.com/firebasejs/10.12.2/';
+    const [appM,authM]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js')]);
+    auth=authM.getAuth(appM.initializeApp(CONFIG.FIREBASE));
+    $('signin').onclick=async()=>{const p=new authM.GoogleAuthProvider();
+      try{await authM.signInWithPopup(auth,p);}catch(e){if(/popup-blocked|operation-not-supported/.test(e.code||''))await authM.signInWithRedirect(auth,p);else $('msg').textContent='Sign-in did not complete.';}};
+    authM.onAuthStateChanged(auth,u=>{
+      user=u;$('signin').style.display=u?'none':'';$('who').textContent=u?(u.displayName||''):'';
+      if(u)load();else{$('app').style.display='none';$('msg').textContent='Sign in to make and see tournament predictions.';}
+    });
+  }catch(e){console.error(e);$('msg').textContent='Could not start sign-in. Check your connection and reload.';}
+})();
+</script>
+</body>
+</html>
