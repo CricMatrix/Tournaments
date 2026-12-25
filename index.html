@@ -774,6 +774,9 @@ input,select,textarea{font-size:16px!important;}          /* iOS zooms the page 
 .rf-p .sh11{position:absolute;right:-3px;bottom:-6px;width:11px;height:12px;}
 .rf-o{font-size:.5rem;color:#8a8fa8;margin-top:6px;overflow:hidden;white-space:nowrap;}
 .rg-photo-outer>.sh11{position:absolute;right:-3px;bottom:-1px;width:19px;height:21px;z-index:6;}
+.subtabs{display:flex;gap:4px;background:#fff;border:1px solid #d9dcea;border-radius:12px;padding:4px;margin:8px 0 10px;}
+.subtabs button{flex:1;border:0;background:transparent;border-radius:9px;padding:10px 4px;font:700 .85rem 'Inter',sans-serif;color:#3b4370;cursor:pointer;}
+.subtabs button.on{background:#0a1a5c;color:#fff;}
 </style>
 </head>
 <body>
@@ -801,7 +804,7 @@ input,select,textarea{font-size:16px!important;}          /* iOS zooms the page 
   <div class="tabs">
     <div class="tab active" id="tab-btn-sc" onclick="switchTab('sc',this)">Scorecard</div>
     <div class="tab" id="tab-btn-pred" onclick="switchTab('pred',this)">Predictions</div>
-    <div class="tab" id="tab-btn-pts" onclick="switchTab('pts',this)">Points</div>
+    <div class="tab" id="tab-btn-tour" onclick="switchTab('tour',this)">Tournament</div>
     <div class="tab" id="tab-btn-lb" onclick="switchTab('lb',this)">Leaderboard</div>
     <div class="tab" id="tab-btn-predict" onclick="switchTab('predict',this)">Predict</div>
   </div>
@@ -901,6 +904,7 @@ input,select,textarea{font-size:16px!important;}          /* iOS zooms the page 
   </div>
   <!-- PREDICTIONS TAB -->
   <div class="tab-panel" id="tab-pred">
+    <div class="subtabs"><button type="button" class="on" onclick="switchTab('pred')">📋 Predictions</button><button type="button" onclick="switchTab('pts')">🎖️ Points</button></div>
     <div id="pred-ld" class="status"><div class="spin"></div><h3>Loading Predictions…</h3></div>
     <div id="pred-main" style="display:none">
       <div class="sh">
@@ -912,7 +916,6 @@ input,select,textarea{font-size:16px!important;}          /* iOS zooms the page 
         <div class="pred-ai-line" id="pred-ai-line" style="display:none"></div>
         <div class="pred-list" id="pred-list"></div>
       </div>
-      <a class="past-btn" href="tour.html" style="display:block;text-align:center;text-decoration:none">🏆 Tournament Predictions</a>
       <button class="past-btn" onclick="copyResultSummary()">📋 Copy result summary</button>
       <button class="past-btn" onclick="openPastMatches()">📅 Past Matches</button>
       <button class="past-btn" onclick="openTokens()">💰 Tokens</button>
@@ -923,12 +926,17 @@ input,select,textarea{font-size:16px!important;}          /* iOS zooms the page 
   </div>
   <!-- POINTS TAB -->
   <div class="tab-panel" id="tab-pts">
+    <div class="subtabs"><button type="button" onclick="switchTab('pred')">📋 Predictions</button><button type="button" class="on" onclick="switchTab('pts')">🎖️ Points</button></div>
     <div id="pts-ld" class="status"><div class="spin"></div><h3>Loading Points…</h3></div>
     <div id="pts-main" style="display:none">
       <div class="sh"><span class="sh-t">🏅 Player Points</span><span class="sh-b" id="pts-cnt"></span></div>
       <div class="pts-list" id="pts-list"></div>
     </div>
     <div id="pts-err" class="status" style="display:none"><h3>⚠️ Could not load</h3></div>
+  </div>
+  <!-- TOURNAMENT TAB -->
+  <div class="tab-panel" id="tab-tour">
+    <iframe id="tour-frame" title="Tournament predictions" style="display:block;width:100%;border:0;min-height:65vh"></iframe>
   </div>
   <!-- LEADERBOARD TAB -->
   <div class="tab-panel" id="tab-lb">
@@ -3866,7 +3874,7 @@ async function submitPrediction(){
   btn.disabled=false;btn.textContent=_isEditingExisting?'Update Prediction':'Submit Prediction';
 }
 
-let _tabLoaded={sc:false,pred:false,pts:false,lb:false,predict:false};
+let _tabLoaded={sc:false,pred:false,pts:false,lb:false,predict:false,tour:false};
 function switchTab(name,el){
   if(!el)el=$('tab-btn-'+name);
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
@@ -3874,13 +3882,14 @@ function switchTab(name,el){
   document.querySelectorAll('.bn-item').forEach(b=>b.classList.remove('active'));
   if(el)el.classList.add('active');
   $('tab-'+name).classList.add('active');
-  const bnItem=$('bn-btn-'+name);
+  const bnItem=$('bn-btn-'+(name==='pts'?'pred':name));   // Points lives under Predictions
   if(bnItem)bnItem.classList.add('active');
   try{localStorage.setItem('cricmatrix_active_tab',name);}catch(e){}
   if(_tabLoaded[name])return;
   _tabLoaded[name]=true;
   if(name==='sc')loadScorecardTab();
   else if(name==='pred')loadPredictionsTab();
+  else if(name==='tour')$('tour-frame').src='tour.html?embed=1';
   else if(name==='pts')loadPointsTab();
   else if(name==='lb')loadLeaderboardTab();
   else if(name==='predict')loadPredictTab();
@@ -3896,7 +3905,7 @@ function activeTabName(){
 function refreshActiveTab(){
   const name=activeTabName();
   invalidateSharedCache();
-  _tabLoaded={sc:false,pred:false,pts:false,lb:false,predict:_tabLoaded.predict};
+  _tabLoaded={sc:false,pred:false,pts:false,lb:false,predict:_tabLoaded.predict,tour:_tabLoaded.tour};
   _tabLoaded[name]=true;
   if(name==='sc')loadScorecardTab();
   else if(name==='pred')loadPredictionsTab();
@@ -4414,7 +4423,7 @@ function hideSplash(){
   },Math.max(0,remaining));
 }
 
-const VALID_TABS=['sc','pred','pts','lb','predict'];
+const VALID_TABS=['sc','pred','pts','lb','predict','tour'];
 let _savedTab='sc';
 try{
   const saved=localStorage.getItem('cricmatrix_active_tab');
@@ -4502,8 +4511,8 @@ setInterval(()=>{refreshActiveTab();},15*60*1000);
   <div class="bn-item" id="bn-btn-pred" onclick="switchTab('pred')">
     <span class="bn-icon">📋</span><span class="bn-lbl">Predictions</span>
   </div>
-  <div class="bn-item" id="bn-btn-pts" onclick="switchTab('pts')">
-    <span class="bn-icon">🎖️</span><span class="bn-lbl">Points</span>
+  <div class="bn-item" id="bn-btn-tour" onclick="switchTab('tour')">
+    <span class="bn-icon">🏆</span><span class="bn-lbl">Tournament</span>
   </div>
   <div class="bn-item bn-center active" id="bn-btn-sc" onclick="switchTab('sc')">
     <div class="bn-center-circle"><img src="nav.png" onerror="this.style.display='none'" alt="Scorecard"/></div>
